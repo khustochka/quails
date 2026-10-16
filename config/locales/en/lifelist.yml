@@ -52,6 +52,7 @@
         first: 'First encounter in %{year}:'
         first_winter: 'First encounter in winter %{season}:'
         last: 'Last encounter in %{year}:'
+        last_winter: 'Last encounter in winter %{season}:'
 
     menus:
       filter:
@@ -59,8 +60,10 @@
         months: 'Months:'
 
       sort_option:
-        by_date: date
+        by_date: first seen
         by_taxonomy: taxonomy
+        by_last: last seen
+        by_count: number of encounters
 
       advanced: Advanced options
       basic: My taxonomy

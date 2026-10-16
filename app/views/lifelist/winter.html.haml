@@ -26,5 +26,7 @@
         %li= t("lifelist.basic.no_species")
     - elsif params[:sort] == "taxonomy"
       = render "lifelist/basic/taxonomy"
+    - elsif params[:sort] == "count"
+      = render "lifelist/basic/count"
     - else
       = render "lifelist/basic/date", winter: true

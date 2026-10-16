@@ -68,6 +68,18 @@ class LifelistWinterTest < ActionController::TestCase
     assert_select ".lifelist-page h3"
   end
 
+  test "show winter list ordered by last seen" do
+    get :winter, params: { sort: "last", locale: "en" }
+    assert_response :success
+    assert_select "h2", text: "Last encounter in winter 2009–10:"
+  end
+
+  test "show winter list ordered by count" do
+    get :winter, params: { sort: "count" }
+    assert_response :success
+    assert_select ".lifelist-entries .lifer-count", 3
+  end
+
   test "winter list fails on invalid sort option" do
     assert_raise ActionController::RoutingError do
       get :winter, params: { sort: "by_moon_phase" }

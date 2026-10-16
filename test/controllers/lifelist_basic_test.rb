@@ -185,10 +185,35 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select "h1", text: I18n.t("lifelist.title.locationlist", location: "Київська обл.", locale: "uk")
   end
 
-  test "advanced link keeps the month filter" do
+  test "sort options keep the other filters" do
     get :basic, params: { month: 6, year: 2010 }
     assert_response :success
-    assert_select "a.advanced[href='#{advanced_list_path(month: 6, year: 2010)}']"
+    assert_select ".lifelist-filters" do
+      assert_select "a[href='#{list_path(month: 6, year: 2010, sort: :last)}']"
+      assert_select "a[href='#{list_path(month: 6, year: 2010, sort: :count)}']"
+    end
+  end
+
+  test "lifelist ordered by last seen shows the latest encounter of each species" do
+    later = create(:observation, taxon: taxa(:bomgar), card: create(:card, observ_date: "2011-03-05", locus: loci(:kyiv)))
+    get :basic, params: { sort: "last", locale: "en" }
+    assert_response :success
+    assert_equal later.id, assigns(:lifelist).first.id
+    assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.last", year: 2011, locale: "en")
+    assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.first", year: 2011, locale: "en"), count: 0
+  end
+
+  test "lifelist ordered by count shows the number of encounters" do
+    create(:observation, taxon: taxa(:bomgar), card: create(:card, observ_date: "2011-03-05"))
+    get :basic, params: { sort: "count" }
+    assert_response :success
+    assert_equal [taxa(:bomgar).species.id, 2], [assigns(:lifelist).first.species.id, assigns(:lifelist).first.obs_count]
+    assert_select ".lifelist-entries li", 5
+    # Ties fall back to taxonomic order.
+    tied = assigns(:lifelist).to_a.drop(1).map { |lifer| lifer.species.index_num }
+    assert_equal tied.sort, tied
+    assert_select ".lifelist-entries li:first-child .lifer-count strong", "2"
+    assert_select "h2[id^=first_seen]", false
   end
 
   test "empty month list is a soft 404" do
