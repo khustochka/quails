@@ -177,6 +177,21 @@
   }
 }
 
+// Column labels above `.lifelist-entries`, on the same grid. Below 768px the
+// entries stack the value under the species, so the value label takes a third
+// column of its own.
+.lifelist-columns {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding-bottom: 0.5rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 3.75rem minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0 1.5rem;
+  }
+}
+
 .lifelist-entries {
   list-style: none;
   padding: 0;
@@ -196,9 +211,11 @@
       padding: 1.125rem 0;
     }
 
-    // The ordinal, taken from each item's `value` attribute.
+    // The ordinal, taken from each item's `value` attribute. Not
+    // `counter(list-item)`: a grid item is not a list item, so Chromium never
+    // advances that counter.
     &::before {
-      content: counter(list-item) ".";
+      content: attr(value) ".";
       color: #555;
       font-variant-numeric: tabular-nums;
       font-size: 0.9375rem;

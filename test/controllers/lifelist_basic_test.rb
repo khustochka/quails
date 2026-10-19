@@ -185,6 +185,20 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select "h1", text: I18n.t("lifelist.title.locationlist", location: "Київська обл.", locale: "uk")
   end
 
+  test "column labels name the value shown for each sort" do
+    { nil => "First seen", "taxonomy" => "First seen", "last" => "Last seen", "count" => "Encounters" }.each do |sort, label|
+      get :basic, params: { sort: sort, locale: "en" }.compact
+      assert_response :success
+      assert_select ".lifelist-columns span", text: label
+      assert_select ".lifelist-entries li:first-child .sr-only", text: "#{label}:"
+    end
+  end
+
+  test "empty lifelist has no column labels" do
+    get :basic, params: { month: 1 }
+    assert_select ".lifelist-columns", false
+  end
+
   test "sort options keep the other filters" do
     get :basic, params: { month: 6, year: 2010 }
     assert_response :success
@@ -208,7 +222,9 @@ class LifelistBasicTest < ActionController::TestCase
     get :basic, params: { sort: "count" }
     assert_response :success
     assert_equal [taxa(:bomgar).species.id, 2], [assigns(:lifelist).first.species.id, assigns(:lifelist).first.obs_count]
-    assert_select ".lifelist-entries li", 5
+    assert_select ".lifelist-entries li" do |items|
+      assert_equal (1..5).to_a, items.map { |li| li["value"].to_i }
+    end
     # Ties fall back to taxonomic order.
     tied = assigns(:lifelist).to_a.drop(1).map { |lifer| lifer.species.index_num }
     assert_equal tied.sort, tied

@@ -107,6 +107,13 @@ module LifelistHelper
     date.month <= 2 ? date.year - 1 : date.year
   end
 
+  # Label of the value shown against each species: its first or last
+  # encounter, or the number of encounters.
+  def lifelist_value_label
+    key = { "last" => :last_seen, "count" => :obs_count }.fetch(params[:sort], :first_seen)
+    t("lifelist.basic.columns.#{key}")
+  end
+
   def lifelist_sort_option(sort)
     lifelist_filter_option(t("lifelist.menus.sort_option.by_#{sort || :date}"), :sort, sort)
   end

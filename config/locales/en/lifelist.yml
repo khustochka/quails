@@ -28,6 +28,12 @@
 
     basic:
 
+      columns:
+        species: Species
+        first_seen: First seen
+        last_seen: Last seen
+        obs_count: Encounters
+
       filter:
         places: 'Countries:'
         month: 'Month:'

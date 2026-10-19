@@ -30,6 +30,12 @@
 
     basic:
 
+      columns:
+        species: Вид
+        first_seen: Первая встреча
+        last_seen: Последняя встреча
+        obs_count: Встреч
+
       filter:
         places: 'Страны:'
         month: 'Месяц:'
