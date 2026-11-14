@@ -206,6 +206,23 @@ class ImagesControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test "show image sets og:image dimensions" do
+    get :show, params: { id: @image.to_param }
+    assert_select "meta[property='og:image:width'][content='800']"
+    assert_select "meta[property='og:image:height'][content='600']"
+  end
+
+  test "image page names the subspecies the bird was observed as" do
+    @obs.update!(taxon: taxa(:gargla_eurasian))
+    get :show, params: { id: @image.to_param }
+    assert_select ".image_nav .subspecies", text: "Garrulus glandarius [glandarius Group]"
+  end
+
+  test "image page names no subspecies for a species-rank observation" do
+    get :show, params: { id: @image.to_param }
+    assert_select ".image_nav i.sci_name", count: 1
+  end
+
   test "image page shows en sibling post link in en locale" do
     core = create(:post_core)
     create(:post, post_core: core, lang: "uk")
@@ -247,6 +264,32 @@ class ImagesControllerTest < ActionController::TestCase
     new_attr["slug"] = "new_slug"
     put :update, params: { id: @image.to_param, image: new_attr, obs: @image.observation_ids }
     assert_redirected_to edit_map_image_path(assigns(:image))
+  end
+
+  test "edit form hides upload behind Replace for image on storage" do
+    login_as_admin
+    image = create(:image_on_storage)
+    get :edit, params: { id: image.to_param }
+    assert_select "button[data-replace-image][aria-controls=image_upload]"
+    assert_select "#image_upload[hidden] input[type=file]#image_stored_image"
+    assert_select "input[type=hidden][name='image[stored_image]']:not([id])"
+  end
+
+  test "replacing stored image creates a new blob and purges the old one" do
+    login_as_admin
+    image = create(:image_on_storage)
+    old_blob = image.stored_image.blob
+    new_blob = ActiveStorage::Blob.create_and_upload!(
+      io: file_fixture("tules.jpg").open, filename: "tules.jpg", key: "tules-replacement.jpg"
+    )
+
+    put :update, params: { id: image.to_param, image: { stored_image: new_blob.signed_id }, obs: image.observation_ids }
+
+    assert_equal new_blob, image.reload.stored_image.blob
+    assert_not_equal old_blob.key, new_blob.key
+    purged = GoodJob::Job.where(job_class: "ActiveStorage::PurgeJob")
+      .map { |job| job.serialized_params.dig("arguments", 0, "_aj_globalid") }
+    assert_includes purged, old_blob.to_global_id.to_s
   end
 
   test "remove spot_id when changing image observation" do

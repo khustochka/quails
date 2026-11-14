@@ -299,6 +299,9 @@ Rails.application.routes.draw do
   get "/settings" => "settings#index"
   post "/settings/save" => "settings#save"
 
+  resource :logbook_settings, path: "/settings/logbook", only: [:show, :update]
+  get "/logbook" => "logbook#index"
+
   scope "/media" do
     get "unmapped" => "media#unmapped"
   end

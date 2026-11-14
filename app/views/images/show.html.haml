@@ -2,6 +2,7 @@
 - @body_class = "full_width"
 
 - @meta_thumbnail = jpg_url(@image)
+- @meta_thumbnail_dimensions = jpg_dimensions(@image)
 - @meta_description = @image.decorated.meta_description
 - @canonical = localize_url(@image)
 - @og_type = 'birdwatchua:photo'
@@ -61,6 +62,8 @@
             %b= species_link(sp)
             %br
             = name_sci(sp)
+            - @image.taxa_below_species(sp).each do |tx|
+              %div.subspecies= name_sci(tx)
 
           %td
             - if (next_image = @image.next_by_species(sp))
