@@ -7,13 +7,12 @@
 - total_count = @lifelist.size
 - remaining = total_count
 
-- @lifelist.to_a.chunk { |lifer| winter ? winter_season_of(lifer.card.observ_date) : lifer.card.observ_date.year }.each_with_index do |(year, species_list), index|
-  %section{class: "[&+section]:mt-10"}
+= render "lifelist/basic/columns"
+- @lifelist.to_a.chunk { |lifer| winter ? winter_season_of(lifer.card.observ_date) : lifer.card.observ_date.year }.each do |year, species_list|
+  %section{class: "[&+section]:mt-8"}
     - if params[:year].blank?
       - heading = winter ? t("lifelist.by_date.seen_in.#{encounter}_winter", season: winter_season_label(year)) : t("lifelist.by_date.seen_in.#{encounter}", year: year)
       %h2{id: "#{encounter}_seen_#{year}", class: LifelistHelper::SECTION_LABEL_CLASSES + ["mb-3"]}= heading
-    - if index.zero?
-      = render "lifelist/basic/columns"
     %ol.lifelist-entries{reversed: true, start: remaining}
       = render partial: "lifer", collection: species_list, locals: {total_count: remaining}
   - remaining -= species_list.size

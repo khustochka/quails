@@ -1,6 +1,8 @@
 -# frozen_string_literal: true
--# Column labels above the first list of entries. Hidden from screen readers,
--# since each entry carries its own value label for them.
-.lifelist-columns{class: LifelistHelper::SECTION_LABEL_CLASSES, "aria-hidden": true}
+-# Column labels above all sections. Hidden from screen readers, since each
+-# entry carries its own value label for them. Same grid as `.lifelist-entries`;
+-# below 768px the entries stack the value under the species, so here the value
+-# label takes a third column of its own.
+.lifelist-columns{"aria-hidden": true, class: %w[grid grid-cols-[3.25rem_minmax(0,1fr)_auto] md:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)] gap-x-3 md:gap-x-6 py-2 mb-4 has-[+.lifelist-entries]:mb-0 border-y border-[#d4d4cc] text-sm font-semibold text-[#555]]}
   %span.col-start-2= t("lifelist.basic.columns.species")
   %span.text-right= lifelist_value_label

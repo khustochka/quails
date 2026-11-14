@@ -2,12 +2,11 @@
 - count_reached = 1
 - chunked = @lifelist.to_a.chunk { |obs| [obs.species.order, obs.species.family] }
 
-- chunked.each_with_index do |((order, family), species_list), index|
-  %section{class: "[&+section]:mt-10"}
+= render "lifelist/basic/columns"
+- chunked.each do |(order, family), species_list|
+  %section{class: "[&+section]:mt-8"}
     %h2{class: "text-2xl! mb-0.5"}= render partial: "species/taxonomy", locals: {rank: :order, value: order}
     %h3{class: "text-lg! font-medium text-gray-500 mb-3"}= render partial: "species/taxonomy", locals: {rank: :family, value: family}
-    - if index.zero?
-      = render "lifelist/basic/columns"
     %ol.lifelist-entries{start: count_reached}
       = render partial: "lifer", collection: species_list, locals: {count_reached: count_reached}
   - count_reached += species_list.size
