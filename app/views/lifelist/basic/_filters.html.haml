@@ -1,5 +1,5 @@
 -# frozen_string_literal: true
--# Year / region / sort filter bar for the basic lifelist (app2 layout).
+-# Year / month / region / options filter bar for the basic lifelist (app2 layout).
 -# Pulled up towards the page header, which carries a large bottom margin.
 -# `winter` labels years as seasons ("2021/22") and drops the month row, since
 -# the winter list already fixes the months to December–February.
@@ -48,7 +48,3 @@
       - LifelistController::BOOLEAN_FILTERS.each do |name|
         %li= lifelist_toggle_option(name)
 
-    - if @lifelist.present?
-      = lifelist_filter_row(t("lifelist.basic.filter.sort_by")) do
-        - [nil, :taxonomy, :last, :count].each do |sort|
-          %li= lifelist_sort_option(sort)

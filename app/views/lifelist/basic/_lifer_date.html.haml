@@ -1,0 +1,10 @@
+-# frozen_string_literal: true
+-# The date and place of one encounter. Below 768px the value stacks under the
+-# species with a visible label; from 768px up it takes its own column, and the
+-# label is left to screen readers.
+.lifer-place{class: "col-start-2 md:col-start-auto text-[0.9375rem] leading-snug"}
+  %span{class: "md:sr-only text-sm text-neutral-600"}= "#{t("lifelist.basic.columns.#{key}")}:"
+  = post_link(tag.time(l(observation.observ_date, format: :long), datetime: observation.observ_date.iso8601), observation.main_post, true)
+  - if current_user.admin?
+    %a.far.fa-file-alt.not-green{href: card_path(observation.card), title: "Card", "aria-label": "Card"}
+  %span{class: "block text-sm mt-0.5 italic text-neutral-600"}= observation.locus.public_locus.decorated.full_name

@@ -1,11 +1,10 @@
 -# frozen_string_literal: true
+-# One species with its first and last encounter and the encounter count.
 -# `total_count` counts down from the total (newest first); `count_reached`
--# counts up within a taxonomic group.
-- if defined?(total_count)
-  - i = total_count - lifer_counter
-
-- if defined?(count_reached)
-  - i = count_reached + lifer_counter
+-# counts up within a taxonomic group; `number` is given outright.
+- i = local_assigns[:number]
+- i = total_count - lifer_counter if defined?(total_count)
+- i = count_reached + lifer_counter if defined?(count_reached)
 
 %li{value: i, id: ("lifer-#{i}" if defined?(total_count))}
   .leading-snug
@@ -13,9 +12,8 @@
     = name_sci(lifer.species)
     - if lifer.species.name != lifer.species.name_en
       %span{class: "block text-sm mt-0.5 text-neutral-700"}= lifer.species.name_en
-  .lifer-place{class: "col-start-2 md:col-start-3 text-[0.9375rem] leading-snug text-right"}
-    %span.sr-only= "#{lifelist_value_label}:"
-    = post_link(tag.time(l(lifer.card.observ_date, format: :long), datetime: lifer.card.observ_date.iso8601), lifer.main_post, true)
-    - if current_user.admin?
-      %a.far.fa-file-alt.not-green{href: card_path(lifer.card), title: "Card", "aria-label": "Card"}
-    %span{class: "block text-sm mt-0.5 italic text-neutral-600"}= lifer.locus.public_locus.decorated.full_name
+  = render "lifelist/basic/lifer_date", observation: lifer.first_seen, key: :first_seen
+  = render "lifelist/basic/lifer_date", observation: lifer.last_seen, key: :last_seen
+  .lifer-count{class: "col-start-2 md:col-start-auto text-[0.9375rem] leading-snug md:text-right"}
+    %span{class: "md:sr-only text-sm text-neutral-600"}= "#{t("lifelist.basic.columns.obs_count")}:"
+    %strong= lifer.obs_count

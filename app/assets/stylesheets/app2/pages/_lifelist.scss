@@ -177,6 +177,44 @@
   }
 }
 
+// Sort links in the column labels. The bullet rule on bare `ul` in
+// app2/global.css beats utilities, so it is cleared here. The link's global
+// underline moves from the `a` to its label, leaving the arrow inside the
+// link plain.
+.lifelist-columns {
+  ul {
+    list-style: none;
+  }
+
+  .sort-by-label {
+    font-weight: normal;
+    margin-right: 0.25rem;
+  }
+
+  a.sort-link,
+  a.sort-link:hover {
+    border-bottom: none;
+  }
+
+  .sort-link .sort-label {
+    border-bottom: 1px solid var(--color-green-link-border);
+  }
+
+  .sort-link:hover .sort-label {
+    border-bottom-color: var(--color-green-link-border-hover);
+  }
+
+  .sort-current .sort-label {
+    color: #222;
+    border-bottom: 2px solid #2f6647;
+  }
+
+  .sort-icon {
+    margin-left: 0.3em;
+    color: #999;
+  }
+}
+
 // Count sort has no sections, so the column labels' bottom rule doubles as
 // the list's top edge.
 .lifelist-columns + .lifelist-entries {
@@ -197,7 +235,7 @@
     border-bottom: 1px solid #ececec;
 
     @media (min-width: 768px) {
-      grid-template-columns: 3.75rem minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: 3.75rem minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) 7rem;
       gap: 0 1.5rem;
       padding: 1.125rem 0;
     }

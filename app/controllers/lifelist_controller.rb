@@ -125,23 +125,21 @@ class LifelistController < ApplicationController
   end
 
   # Shared by the basic lifelist and its winter variant: both render the app2
-  # filter bar over a first seen, last seen or encounter count list.
+  # filter bar over a list showing first seen, last seen and encounter count.
   def build_basic_lifelist(filter)
     # An out-of-range year reaches Date.new via Observation.refine's winter
     # branch and would raise there, so reject it up front.
     raise ActionController::RoutingError, "Illegal argument year=#{params[:year]}" unless
       params[:year].nil? || params[:year].to_s =~ /\A\d{4}\z/
 
-    list_class, sort_override =
+    # Each entry carries its first and last encounter and the encounter count;
+    # the sort picks which of them orders the list.
+    sorting =
       case params[:sort]
-      when nil
-        [Lifelist::FirstSeen, nil]
+      when nil, "last", "count"
+        params[:sort]
       when "taxonomy"
-        [Lifelist::FirstSeen, "class"]
-      when "last"
-        [Lifelist::LastSeen, nil]
-      when "count"
-        [Lifelist::Count, "count"]
+        "class"
       else
         raise ActionController::RoutingError, "Illegal argument sort=#{params[:sort]}"
       end
@@ -150,7 +148,7 @@ class LifelistController < ApplicationController
     # loci sit behind a disclosure in the filter bar.
     @countries, @regions = Locus.locs_for_lifelist.partition { |loc| loc.loc_type == "country" }
 
-    @lifelist = list_class.over(filter).sort(sort_override)
+    @lifelist = Lifelist::Advanced.over(filter).sort(sorting)
 
     # A locus param resolves to nil only when it is neither a real locus nor a
     # hardcoded country (PlaceholderCountry); such an unknown slug is a 404.

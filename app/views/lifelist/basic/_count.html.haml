@@ -1,15 +1,6 @@
 -# frozen_string_literal: true
--# Ranked by number of encounters. Count records carry no card, so there is no
--# date or place to show.
+-# Ranked by number of encounters.
 = render "lifelist/basic/columns"
 %ol.lifelist-entries
   - @lifelist.each.with_index(1) do |lifer, i|
-    %li{value: i}
-      .leading-snug
-        = species_link(lifer.species)
-        = name_sci(lifer.species)
-        - if lifer.species.name != lifer.species.name_en
-          %span{class: "block text-sm mt-0.5 text-neutral-700"}= lifer.species.name_en
-      .lifer-count{class: "col-start-2 md:col-start-3 text-[0.9375rem] leading-snug text-right"}
-        %span.sr-only= "#{lifelist_value_label}:"
-        %strong= lifer.obs_count
+    = render "lifer", lifer: lifer, number: i

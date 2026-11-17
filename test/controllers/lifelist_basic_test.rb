@@ -91,7 +91,7 @@ class LifelistBasicTest < ActionController::TestCase
     get :basic, params: { year: 2009 }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal [2009], lifers.to_a.map { |s| s.card.observ_date.year }.uniq
+    assert_equal [2009], lifers.to_a.map { |s| s.first_seen.observ_date.year }.uniq
     assert_select ".lifelist-page" do
       assert_select "h5", false # should not show "First time seen in..."
       assert_select "a[href='#{list_path(year: 2009)}']", false
@@ -103,7 +103,7 @@ class LifelistBasicTest < ActionController::TestCase
     get :basic, params: { sort: "taxonomy", year: 2009 }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal [2009], lifers.to_a.map { |s| s.card.observ_date.year }.uniq
+    assert_equal [2009], lifers.to_a.map { |s| s.first_seen.observ_date.year }.uniq
     assert_select ".lifelist-page" do
       assert_select "h3" # should show order/family headings
       assert_select "a[href='#{list_path(year: 2009)}']"
@@ -196,12 +196,17 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select "h1", text: I18n.t("lifelist.title.locationlist", location: "Київська обл.", locale: "uk")
   end
 
-  test "column labels name the value shown for each sort" do
-    { nil => "First seen", "taxonomy" => "First seen", "last" => "Last seen", "count" => "Encounters" }.each do |sort, label|
+  test "every sort shows first seen, last seen and encounter count" do
+    [nil, "taxonomy", "last", "count"].each do |sort|
       get :basic, params: { sort: sort, locale: "en" }.compact
       assert_response :success
-      assert_select ".lifelist-columns span", text: label
-      assert_select ".lifelist-entries li:first-child .sr-only", text: "#{label}:"
+      ["First seen", "Last seen", "Encounters"].each do |label|
+        assert_select ".lifelist-columns li", text: label
+        assert_select ".lifelist-entries li:first-child span", text: "#{label}:"
+      end
+      entries = css_select(".lifelist-entries > li").size
+      assert_select ".lifelist-entries .lifer-place", entries * 2
+      assert_select ".lifelist-entries .lifer-count strong", entries
     end
   end
 
@@ -210,20 +215,25 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select ".lifelist-columns", false
   end
 
-  test "sort options keep the other filters" do
-    get :basic, params: { month: 6, year: 2010 }
+  test "column labels sort the list and keep the other filters" do
+    get :basic, params: { month: 6, year: 2010, locale: "en" }
     assert_response :success
-    assert_select ".lifelist-filters" do
-      assert_select "a[href='#{list_path(month: 6, year: 2010, sort: :last)}']"
-      assert_select "a[href='#{list_path(month: 6, year: 2010, sort: :count)}']"
+    assert_select ".lifelist-columns" do
+      assert_select ".sort-current", "First seen"
+      assert_select ".sort-current .fa-caret-down"
+      assert_select "a.sort-link .fa-sort", 3
+      assert_select "a[href=?]", list_path(month: 6, year: 2010, sort: :taxonomy), text: "Taxonomy"
+      assert_select "a[href=?]", list_path(month: 6, year: 2010, sort: :last), text: "Last seen"
+      assert_select "a[href=?]", list_path(month: 6, year: 2010, sort: :count), text: "Encounters"
     end
+    assert_select ".lifelist-filters a[href*='sort=']", false
   end
 
   test "lifelist ordered by last seen shows the latest encounter of each species" do
     later = create(:observation, taxon: taxa(:bomgar), card: create(:card, observ_date: "2011-03-05", locus: loci(:kyiv)))
     get :basic, params: { sort: "last", locale: "en" }
     assert_response :success
-    assert_equal later.id, assigns(:lifelist).first.id
+    assert_equal later.id, assigns(:lifelist).first.last_seen.id
     assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.last", year: 2011, locale: "en")
     assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.first", year: 2011, locale: "en"), count: 0
   end

@@ -59,6 +59,23 @@ module LifelistHelper
     boolean_filters.keys.map { |name| " – #{t("lifelist.basic.filter.#{name}")}" }.join
   end
 
+  # A column header sort link, with an arrow inside the link: a double arrow
+  # while the column is available to sort by, a down caret once it is the
+  # current sort (then plain text rather than a link). Only the label carries
+  # the link styling; the arrow stays uncoloured and not underlined.
+  def lifelist_sort_link(label, value)
+    current = params[:sort].presence == value.presence&.to_s
+    content = safe_join([
+      tag.span(label, class: "sort-label"),
+      tag.span(class: ["sort-icon", "fas", current ? "fa-caret-down" : "fa-sort"], "aria-hidden": true),
+    ])
+    if current
+      tag.span(content, class: "sort-current")
+    else
+      link_to(content, amended_params(sort: value), class: "sort-link")
+    end
+  end
+
   # A boolean filter pill. Unlike the facet options it is always a link, since
   # an active filter links back to its own removal. No `aria-pressed`: this
   # navigates rather than toggling in place, so the role it implies would be
@@ -105,17 +122,6 @@ module LifelistHelper
   # the season that started the previous December).
   def winter_season_of(date)
     date.month <= 2 ? date.year - 1 : date.year
-  end
-
-  # Label of the value shown against each species: its first or last
-  # encounter, or the number of encounters.
-  def lifelist_value_label
-    key = { "last" => :last_seen, "count" => :obs_count }.fetch(params[:sort], :first_seen)
-    t("lifelist.basic.columns.#{key}")
-  end
-
-  def lifelist_sort_option(sort)
-    lifelist_filter_option(t("lifelist.menus.sort_option.by_#{sort || :date}"), :sort, sort)
   end
 
   # CVD-safe categorical palette, kept distinct from the green link color.

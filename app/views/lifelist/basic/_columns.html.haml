@@ -1,8 +1,15 @@
 -# frozen_string_literal: true
--# Column labels above all sections. Hidden from screen readers, since each
--# entry carries its own value label for them. Same grid as `.lifelist-entries`;
--# below 768px the entries stack the value under the species, so here the value
--# label takes a third column of its own.
-.lifelist-columns{"aria-hidden": true, class: %w[grid grid-cols-[3.25rem_minmax(0,1fr)_auto] md:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)] gap-x-3 md:gap-x-6 py-2 mb-4 has-[+.lifelist-entries]:mb-0 border-y border-[#d4d4cc] text-sm font-semibold text-[#555]]}
-  %span.col-start-2= t("lifelist.basic.columns.species")
-  %span.text-right= lifelist_value_label
+-# Column labels above all sections, each a link that sorts the list by its
+-# column (the current sort shows as plain text). The species column sorts by
+-# taxonomy, behind an "Order by:" label for the whole row. Same grid as
+-# `.lifelist-entries`: from 768px up each label sits over its column; below
+-# that the entries stack their values under the species, so the labels wrap
+-# as one row in the species column.
+.lifelist-columns{class: %w[grid grid-cols-[3.25rem_minmax(0,1fr)] md:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] gap-x-3 md:gap-x-6 py-2 mb-4 has-[+.lifelist-entries]:mb-0 border-y border-[#d4d4cc] text-sm font-semibold text-[#555]]}
+  %ul{class: "col-start-2 flex flex-wrap gap-x-4 gap-y-1 p-0 m-0 md:contents"}
+    %li{class: "md:col-start-2"}
+      %span.sort-by-label= t("lifelist.basic.filter.sort_by")
+      = lifelist_sort_link(t("lifelist.sorting.taxonomy"), :taxonomy)
+    %li= lifelist_sort_link(t("lifelist.basic.columns.first_seen"), nil)
+    %li= lifelist_sort_link(t("lifelist.basic.columns.last_seen"), :last)
+    %li{class: "md:text-right"}= lifelist_sort_link(t("lifelist.basic.columns.obs_count"), :count)

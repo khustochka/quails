@@ -1,14 +1,15 @@
 -# frozen_string_literal: true
 -# `winter` groups by winter season rather than calendar year, so that one
--# season (December–February) stays a single section. Each lifer is its first
--# encounter, or its last one when sorted by last seen.
+-# season (December–February) stays a single section. Sections follow each
+-# species' first encounter, or its last one when sorted by last seen.
 - winter = local_assigns.fetch(:winter, false)
 - encounter = params[:sort] == "last" ? "last" : "first"
+- key = :"#{encounter}_seen"
 - total_count = @lifelist.size
 - remaining = total_count
 
 = render "lifelist/basic/columns"
-- @lifelist.to_a.chunk { |lifer| winter ? winter_season_of(lifer.card.observ_date) : lifer.card.observ_date.year }.each do |year, species_list|
+- @lifelist.to_a.chunk { |lifer| winter ? winter_season_of(lifer.public_send(key).observ_date) : lifer.public_send(key).observ_date.year }.each do |year, species_list|
   %section{class: "[&+section]:mt-8"}
     - if params[:year].blank?
       - heading = winter ? t("lifelist.by_date.seen_in.#{encounter}_winter", season: winter_season_label(year)) : t("lifelist.by_date.seen_in.#{encounter}", year: year)
