@@ -11,3 +11,5 @@ import './src/visitor/video-expand';
 
 import Comments from './src/visitor/comments';
 Comments.init();
+
+import './src/visitor/lifelist-sort';

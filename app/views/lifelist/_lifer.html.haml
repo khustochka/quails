@@ -1,12 +1,13 @@
 -# frozen_string_literal: true
 -# One species with its first and last encounter and the encounter count.
 -# `total_count` counts down from the total (newest first); `count_reached`
--# counts up within a taxonomic group; `number` is given outright.
+-# counts up within a taxonomic group; `number` is given outright. The data
+-# attributes carry what `lifelist-sort.js` needs to re-sort and regroup rows.
 - i = local_assigns[:number]
 - i = total_count - lifer_counter if defined?(total_count)
 - i = count_reached + lifer_counter if defined?(count_reached)
 
-%li{value: i, id: ("lifer-#{i}" if defined?(total_count))}
+%li{value: i, id: ("lifer-#{i}" if defined?(total_count)), data: lifelist_row_data(lifer, winter)}
   .leading-snug
     = species_link(lifer.species)
     = name_sci(lifer.species)

@@ -1,0 +1,11 @@
+-# frozen_string_literal: true
+-# Keyed as the rows' section data attributes are (see `lifelist_sections`).
+-# A date sort narrowed to one year has no year headings.
+- if params[:year].blank?
+  - %w[first last].each do |encounter|
+    - @lifelist.map { |lifer| lifelist_section_year(lifer.public_send(:"#{encounter}_seen"), winter) }.uniq.each do |year|
+      %template{data: {heading: "#{encounter}:#{year}"}}
+        = render "lifelist/basic/year_heading", encounter: encounter, year: year, winter: winter
+- @lifelist.map { |lifer| [lifer.species.order, lifer.species.family] }.uniq.each do |order, family|
+  %template{data: {heading: "taxonomy:#{order}|#{family}"}}
+    = render "lifelist/basic/taxonomy_heading", order: order, family: family

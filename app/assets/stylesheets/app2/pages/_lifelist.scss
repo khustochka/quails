@@ -204,8 +204,15 @@
     border-bottom-color: var(--color-green-link-border-hover);
   }
 
-  .sort-current .sort-label {
+  // The current sort stays a link, so that the script can switch to it and
+  // back without rebuilding the header.
+  a.sort-current {
     color: #222;
+    cursor: default;
+  }
+
+  a.sort-current .sort-label,
+  a.sort-current:hover .sort-label {
     border-bottom: 2px solid #2f6647;
   }
 

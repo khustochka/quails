@@ -1,0 +1,3 @@
+-# frozen_string_literal: true
+- heading = winter ? t("lifelist.by_date.seen_in.#{encounter}_winter", season: winter_season_label(year)) : t("lifelist.by_date.seen_in.#{encounter}", year: year)
+%h2{id: "#{encounter}_seen_#{year}", class: LifelistHelper::SECTION_LABEL_CLASSES + ["mb-3"]}= heading

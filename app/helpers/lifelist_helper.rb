@@ -60,20 +60,45 @@ module LifelistHelper
   end
 
   # A column header sort link, with an arrow inside the link: a double arrow
-  # while the column is available to sort by, a down caret once it is the
-  # current sort (then plain text rather than a link). Only the label carries
-  # the link styling; the arrow stays uncoloured and not underlined.
+  # while the column is available to sort by, a down caret on the current
+  # sort. Only the label carries the link styling; the arrow stays uncoloured
+  # and not underlined. `data-sort-value` lets `lifelist-sort.js` take over the
+  # click and sort in place.
   def lifelist_sort_link(label, value)
     current = params[:sort].presence == value.presence&.to_s
     content = safe_join([
       tag.span(label, class: "sort-label"),
       tag.span(class: ["sort-icon", "fas", current ? "fa-caret-down" : "fa-sort"], "aria-hidden": true),
     ])
-    if current
-      tag.span(content, class: "sort-current")
-    else
-      link_to(content, amended_params(sort: value), class: "sort-link")
-    end
+    link_to(content, amended_params(sort: value),
+      class: ["sort-link", ("sort-current" if current)],
+      "aria-current": (true if current),
+      data: { sort_value: value.to_s })
+  end
+
+  # Sort and section keys for `lifelist-sort.js`. Date keys sort as strings in
+  # the server's date order: date, then start time (missing last), then id.
+  def lifelist_row_data(lifer, winter)
+    {
+      first: lifelist_date_key(lifer.first_seen),
+      last: lifelist_date_key(lifer.last_seen),
+      count: lifer.obs_count,
+      taxon: lifer.species.index_num,
+      first_section: "first:#{lifelist_section_year(lifer.first_seen, winter)}",
+      last_section: "last:#{lifelist_section_year(lifer.last_seen, winter)}",
+      taxonomy_section: "taxonomy:#{lifer.species.order}|#{lifer.species.family}",
+    }
+  end
+
+  def lifelist_date_key(observation)
+    time = observation.card.start_time&.rjust(5, "0") || "--:--"
+    "#{observation.observ_date.iso8601} #{time} #{observation.id.to_s.rjust(12, "0")}"
+  end
+
+  # The year (or winter season) a by-date section groups an encounter under.
+  def lifelist_section_year(observation, winter)
+    date = observation.observ_date
+    winter ? winter_season_of(date) : date.year
   end
 
   # A boolean filter pill. Unlike the facet options it is always a link, since

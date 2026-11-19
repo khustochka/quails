@@ -1,6 +1,5 @@
 -# frozen_string_literal: true
 -# Ranked by number of encounters.
-= render "lifelist/basic/columns"
 %ol.lifelist-entries
   - @lifelist.each.with_index(1) do |lifer, i|
-    = render "lifer", lifer: lifer, number: i
+    = render "lifer", lifer: lifer, number: i, winter: winter

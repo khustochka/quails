@@ -21,7 +21,7 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select ".lifelist-page" do
       assert_select "h3"
       assert_select "a[href='#{lifelist_path}']"
-      assert_select "a[href='#{url_for(sort: :taxonomy, only_path: true)}']", false
+      assert_select "a[aria-current][href='#{url_for(sort: :taxonomy, only_path: true)}']"
     end
   end
 
@@ -59,7 +59,7 @@ class LifelistBasicTest < ActionController::TestCase
     get :basic
     assert_response :success
     assert_select ".lifelist-page" do
-      assert_select "a[href='#{lifelist_path}']", false
+      assert_select "a[aria-current][href='#{lifelist_path}']"
       assert_select "a[href='#{url_for(sort: :taxonomy, only_path: true)}']"
     end
   end
@@ -94,7 +94,7 @@ class LifelistBasicTest < ActionController::TestCase
     assert_equal [2009], lifers.to_a.map { |s| s.first_seen.observ_date.year }.uniq
     assert_select ".lifelist-page" do
       assert_select "h5", false # should not show "First time seen in..."
-      assert_select "a[href='#{list_path(year: 2009)}']", false
+      assert_select "a[aria-current][href='#{list_path(year: 2009)}']"
       assert_select "a[href='#{url_for(sort: :taxonomy, year: 2009, only_path: true)}']"
     end
   end
@@ -107,7 +107,7 @@ class LifelistBasicTest < ActionController::TestCase
     assert_select ".lifelist-page" do
       assert_select "h3" # should show order/family headings
       assert_select "a[href='#{list_path(year: 2009)}']"
-      assert_select "a[href='#{url_for(sort: :taxonomy, year: 2009, only_path: true)}']", false
+      assert_select "a[aria-current][href='#{url_for(sort: :taxonomy, year: 2009, only_path: true)}']"
     end
   end
 
@@ -250,7 +250,7 @@ class LifelistBasicTest < ActionController::TestCase
     tied = assigns(:lifelist).to_a.drop(1).map { |lifer| lifer.species.index_num }
     assert_equal tied.sort, tied
     assert_select ".lifelist-entries li:first-child .lifer-count strong", "2"
-    assert_select "h2[id^=first_seen]", false
+    assert_select "section h2[id^=first_seen]", false
   end
 
   test "empty month list is a soft 404" do
@@ -314,7 +314,7 @@ class LifelistBasicTest < ActionController::TestCase
     assert_response :success
     assert_select ".lifelist-page" do
       assert_select "a[href='#{list_path(year: 2009)}']"
-      assert_select "a[href='#{url_for(sort: :taxonomy, year: 2009, only_path: true)}']", false
+      assert_select "a[aria-current][href='#{url_for(sort: :taxonomy, year: 2009, only_path: true)}']"
       assert_select "a[href='#{url_for(sort: :taxonomy, year: 2010, only_path: true)}']"
     end
   end

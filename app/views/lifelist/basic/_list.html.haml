@@ -1,0 +1,16 @@
+-# frozen_string_literal: true
+-# The sortable list: column labels, the server-sorted sections, and a heading
+-# template for every section any sort could produce. `lifelist-sort.js`
+-# re-sorts the rows in place from their data attributes; the sort links still
+-# work as plain links without it.
+- winter = local_assigns.fetch(:winter, false)
+%div{data: {lifelist_sortable: true}}
+  = render "lifelist/basic/columns"
+  - case params[:sort]
+  - when "taxonomy"
+    = render "lifelist/basic/taxonomy", winter: winter
+  - when "count"
+    = render "lifelist/basic/count", winter: winter
+  - else
+    = render "lifelist/basic/date", winter: winter
+  = render "lifelist/basic/heading_templates", winter: winter
