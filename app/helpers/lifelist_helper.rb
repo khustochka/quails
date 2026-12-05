@@ -41,11 +41,11 @@ module LifelistHelper
   # `link_to_or_span`, whose `current_page?` check is unreliable once `sort`
   # lives in the query string — it ignores the current request's query string
   # when the candidate URL has none, and vice versa.
-  def lifelist_filter_option(label, param, value)
+  def lifelist_filter_option(label, param, value, **overrides)
     if params[param].presence == value.presence&.to_s
       tag.span(label)
     else
-      link_to(label, amended_params(param => value))
+      link_to(label, amended_params(param => value, **overrides))
     end
   end
 
@@ -78,16 +78,28 @@ module LifelistHelper
 
   # Sort and section keys for `lifelist-sort.js`. Date keys sort as strings in
   # the server's date order: date, then start time (missing last), then id.
+  # Last seen and count keys only exist on a Lifelist::FullLifer.
   def lifelist_row_data(lifer, winter)
-    {
-      first: lifelist_date_key(lifer.first_seen),
-      last: lifelist_date_key(lifer.last_seen),
-      count: lifer.obs_count,
+    first = lifelist_encounter(lifer, :first)
+    data = {
+      first: lifelist_date_key(first),
       taxon: lifer.species.index_num,
-      first_section: "first:#{lifelist_section_year(lifer.first_seen, winter)}",
-      last_section: "last:#{lifelist_section_year(lifer.last_seen, winter)}",
+      first_section: "first:#{lifelist_section_year(first, winter)}",
       taxonomy_section: "taxonomy:#{lifer.species.order}|#{lifer.species.family}",
     }
+    return data unless lifer.is_a?(Lifelist::FullLifer)
+
+    data.merge(
+      last: lifelist_date_key(lifer.last_seen),
+      count: lifer.obs_count,
+      last_section: "last:#{lifelist_section_year(lifer.last_seen, winter)}"
+    )
+  end
+
+  # The first or last encounter of a list entry: a Lifelist::FullLifer carries
+  # both, while a basic list entry is itself the first encounter.
+  def lifelist_encounter(lifer, encounter)
+    lifer.is_a?(Lifelist::FullLifer) ? lifer.public_send(:"#{encounter}_seen") : lifer
   end
 
   def lifelist_date_key(observation)
@@ -174,17 +186,6 @@ module LifelistHelper
       end.join("; ")
       [regions, country&.name].compact.join(" — ")
     end.join("; ")
-  end
-
-  def sorted_list_partial(sort)
-    case sort
-    when nil, "last"
-      "lifelist/advanced/by_date"
-    when "class"
-      "lifelist/advanced/by_class"
-    when "count"
-      "lifelist/advanced/by_count"
-    end
   end
 
   def ebird_lifelist

@@ -35,6 +35,7 @@
         first_seen: Перша зустріч
         last_seen: Остання зустріч
         obs_count: Зустрічей
+        more: Більше
 
       filter:
         places: 'Країни:'
@@ -51,35 +52,21 @@
 
     sorting:
       taxonomy: "Класифікація"
-      first_encounter: "Перша зустріч"
-      last_encounter: "Остання зустріч"
-      count: "Разів"
 
     by_date:
       seen_in:
         first: 'Перша зустріч %{year} року:'
         first_winter: 'Перша зустріч взимку %{season}:'
         last: 'Остання зустріч %{year} року:'
-        last_winter: 'Остання зустріч взимку %{season}:'
 
 
     menus:
       filter:
-        places: 'Регіони:'
         months: 'Місяці:'
 
       sort_option:
         by_date: за датою першої зустрічі
         by_taxonomy: за класифікацією
-        by_last: за датою останньої зустрічі
-        by_count: за кількістю зустрічей
 
       advanced: Більше можливостей
       basic: Моя систематика
-
-    lifer:
-      num_encounters: "Зустрічей:"
-      designation:
-        first_seen: "Вперше:"
-        last_seen: "Востаннє:"
-        both: "Дата:"

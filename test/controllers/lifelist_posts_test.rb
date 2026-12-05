@@ -21,7 +21,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal 1, lifers.to_a.map { |l| l.first_seen.post }.compact.size
+    assert_equal 1, lifers.to_a.map(&:post).compact.size
     assert_select "a[href*='#{public_post_path(@obs[1].post)}']"
   end
 
@@ -31,7 +31,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic, params: { locale: :en }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_nil lifers.to_a.find {|s| s.species.code == "hirrus"}.first_seen.main_post
+    assert_nil lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
   end
 
   test "show English sibling post link in English locale when one exists" do
@@ -43,7 +43,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic, params: { locale: :en }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal en_post, lifers.to_a.find {|s| s.species.code == "hirrus"}.first_seen.main_post
+    assert_equal en_post, lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
   end
 
   test "fall back to ru post in uk locale when no uk sibling exists" do
@@ -53,7 +53,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic, params: { locale: :uk }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal ru_only, lifers.to_a.find {|s| s.species.code == "hirrus"}.first_seen.main_post
+    assert_equal ru_only, lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
   end
 
   test "show post link on lifelist ordered by taxonomy if post is associated" do
@@ -62,7 +62,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic, params: { sort: :taxonomy }
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal 1, lifers.to_a.map { |l| l.first_seen.post }.compact.size
+    assert_equal 1, lifers.to_a.map(&:post).compact.size
     assert_select "a[href*='#{public_post_path(@obs[1].post)}']"
   end
 
@@ -72,7 +72,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_nil lifers.to_a.find {|s| s.species.code == "jyntor"}.first_seen.post
+    assert_nil lifers.to_a.find {|s| s.species.code == "jyntor"}.post
   end
 
   test "do not show hidden post link to common visitor" do
@@ -81,7 +81,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_empty lifers.to_a.map { |l| l.first_seen.post }.compact
+    assert_empty lifers.to_a.map(&:post).compact
   end
 
   test "show hidden post link to administrator" do
@@ -91,7 +91,7 @@ class LifelistPostsTest < ActionController::TestCase
     get :basic
     assert_response :success
     lifers = assigns(:lifelist)
-    assert_equal 1, lifers.to_a.map { |l| l.first_seen.post }.compact.size
+    assert_equal 1, lifers.to_a.map(&:post).compact.size
     assert_select "a[href*='#{public_post_path(@obs[1].post)}']"
   end
 end

@@ -1,0 +1,23 @@
+-# frozen_string_literal: true
+-# Page title for the basic and advanced lists (only the latter takes a day).
+- month_name = t("date.common_month_names")[params[:month].to_i] if params[:month]
+- locus_suffix = "(#{@lifelist.locus.name})" if params[:locus]
+- if params[:month] && params[:day]
+  - title_key = params[:year] ? "yeardaylist" : "daylist"
+  = [t("lifelist.title.#{title_key}", day: params[:day], month: month_name, year: params[:year]), locus_suffix].compact.join(" ")
+- elsif params[:month]
+  - title_key = params[:year] ? "yearmonthlist" : "monthlist"
+  = [t("lifelist.title.#{title_key}", month: month_name, year: params[:year]), locus_suffix].compact.join(" ")
+- elsif params[:year]
+  = [t("lifelist.title.yearlist", year: params[:year]), locus_suffix].compact.join(" ")
+- elsif @lifelist.locus.is_a?(PlaceholderCountry)
+  -# No DB row for this hardcoded country: its name is already the full title phrase.
+  = @lifelist.locus.name
+- elsif params[:locus]
+  - if @lifelist.locus.country?
+    = t("lifelist.title.countrylist", country: @lifelist.locus.name)
+  - else
+    = t("lifelist.title.locationlist", location: @lifelist.locus.name)
+- else
+  = t("lifelist.title.lifelist")
+= lifelist_filter_title_suffix

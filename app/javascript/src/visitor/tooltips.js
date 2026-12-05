@@ -9,12 +9,7 @@ tippy.setDefaultProps(
 )
 
 document.addEventListener('DOMContentLoaded', function () {
-  const tpTriggers = document.querySelectorAll("[data-tooltip]"),
-    lifelistTriggers = document.querySelectorAll(".lifer-locus-icon");
-
-  const allTriggers = [...tpTriggers].concat([...lifelistTriggers])
-
-  allTriggers.forEach(el => {
+  document.querySelectorAll("[data-tooltip]").forEach(el => {
     tippy(el)
     el.removeAttribute("title")
   })

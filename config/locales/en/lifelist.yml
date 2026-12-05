@@ -33,6 +33,7 @@
         first_seen: First seen
         last_seen: Last seen
         obs_count: Encounters
+        more: More
 
       filter:
         places: 'Countries:'
@@ -49,34 +50,20 @@
 
     sorting:
       taxonomy: "Taxonomy"
-      first_encounter: "First encounter"
-      last_encounter: "Last encounter"
-      count: "Count"
 
     by_date:
       seen_in:
         first: 'First encounter in %{year}:'
         first_winter: 'First encounter in winter %{season}:'
         last: 'Last encounter in %{year}:'
-        last_winter: 'Last encounter in winter %{season}:'
 
     menus:
       filter:
-        places: 'Regions:'
         months: 'Months:'
 
       sort_option:
         by_date: first seen
         by_taxonomy: taxonomy
-        by_last: last seen
-        by_count: number of encounters
 
       advanced: Advanced options
       basic: My taxonomy
-
-    lifer:
-      num_encounters: "Encounters:"
-      designation:
-        first_seen: "First:"
-        last_seen: "Last:"
-        both: "Date:"

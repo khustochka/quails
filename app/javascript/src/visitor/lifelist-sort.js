@@ -1,6 +1,6 @@
-// Sorts the basic lifelist in place when a column header sort link is
-// clicked, instead of reloading the page. Rows carry their sort and section
-// keys as data attributes, and the server renders a <template> heading for
+// Sorts the lifelist (basic, winter or advanced) in place when a column header
+// sort link is clicked, instead of reloading the page. Rows carry their sort
+// and section keys as data attributes, and the server renders a <template> heading for
 // every section any sort can produce (see lifelist/basic/_list.html.haml).
 
 const COMPARATORS = {
@@ -86,9 +86,10 @@ function updateHeader(container, sort) {
   });
 }
 
-// Filter and language links carry the sort, so they must follow it.
+// Filter, language and advanced list links carry the sort, so they must
+// follow it.
 function updateLinks(sort) {
-  document.querySelectorAll(".lifelist-filters a[href], .translated a[href]").forEach((link) => {
+  document.querySelectorAll(".lifelist-filters a[href], .translated a[href], a[data-follows-sort]").forEach((link) => {
     const url = new URL(link.href);
     if (sort) url.searchParams.set("sort", sort);
     else url.searchParams.delete("sort");

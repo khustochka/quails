@@ -8,7 +8,7 @@ class LifelistController < ApplicationController
   # string "false" would read as on.
   BOOLEAN_FILTER_ON = ["true", "1"].freeze
 
-  layout "application2", only: [:index, :stats, :basic, :winter]
+  layout "application2", only: [:index, :stats, :basic, :advanced, :winter]
 
   administrative only: [:chart]
 
@@ -44,7 +44,7 @@ class LifelistController < ApplicationController
     raise ActionController::RoutingError, "Illegal argument month=#{params[:month]}" unless
       params[:month].nil? || params[:month].to_s =~ /\A(0?[1-9]|1[0-2])\z/
 
-    build_basic_lifelist(params.permit(:year, :month, :locus).merge(boolean_filters))
+    build_lifelist(Lifelist::FirstSeen, params.permit(:year, :month, :locus), basic_sorting)
 
     # The base lifelist and a country page (real or hardcoded) are valid even
     # when empty (e.g. an empty database). Only a narrowed view that ends up
@@ -53,21 +53,13 @@ class LifelistController < ApplicationController
     render status: :not_found if narrowed && !@lifelist.has_species?
   end
 
+  # The basic list's page with each species' last encounter and encounter count
+  # alongside the first, sortable by any of them.
   def advanced
-    allow_params(:year, :locus, :sort, :month, :day, :motorless, :exclude_heard_only)
+    allow_params(:year, :month, :day, :locus, :sort, *BOOLEAN_FILTERS)
 
-    @locations = Locus.locs_for_lifelist
-
-    locus = params[:locus]
-
-    raise ActiveRecord::RecordNotFound if locus && !current_user.available_loci.exists?(slug: locus)
-
-    @lifelist = Lifelist::Advanced
-      .over(params.permit(:year, :month, :day, :locus).merge(boolean_filters))
-      .sort(params[:sort])
-
-    @lifelist.observation_scope = current_user.available_obs
-    @lifelist.posts_scope = current_user.available_posts
+    sorting = params[:sort] == "taxonomy" ? "class" : params[:sort]
+    build_lifelist(Lifelist::Advanced, params.permit(:year, :month, :day, :locus), sorting)
 
     render status: :not_found unless @lifelist.has_species?
   end
@@ -75,7 +67,7 @@ class LifelistController < ApplicationController
   def winter
     allow_params(:year, :locus, :sort, *BOOLEAN_FILTERS)
 
-    build_basic_lifelist(params.permit(:year, :locus).merge(boolean_filters).merge(winter: true))
+    build_lifelist(Lifelist::FirstSeen, params.permit(:year, :locus).merge(winter: true), basic_sorting)
 
     render status: :not_found unless @lifelist.has_species?
   end
@@ -124,31 +116,30 @@ class LifelistController < ApplicationController
     BOOLEAN_FILTERS.select { |name| params[name] }.index_with(true)
   end
 
-  # Shared by the basic lifelist and its winter variant: both render the app2
-  # filter bar over a list showing first seen, last seen and encounter count.
-  def build_basic_lifelist(filter)
+  def basic_sorting
+    case params[:sort]
+    when nil
+      nil
+    when "taxonomy"
+      "class"
+    else
+      raise ActionController::RoutingError, "Illegal argument sort=#{params[:sort]}"
+    end
+  end
+
+  # Shared by the lifelist pages that render the app2 filter bar: basic, its
+  # winter variant and advanced.
+  def build_lifelist(klass, filter, sorting)
     # An out-of-range year reaches Date.new via Observation.refine's winter
     # branch and would raise there, so reject it up front.
     raise ActionController::RoutingError, "Illegal argument year=#{params[:year]}" unless
       params[:year].nil? || params[:year].to_s =~ /\A\d{4}\z/
 
-    # Each entry carries its first and last encounter and the encounter count;
-    # the sort picks which of them orders the list.
-    sorting =
-      case params[:sort]
-      when nil, "last", "count"
-        params[:sort]
-      when "taxonomy"
-        "class"
-      else
-        raise ActionController::RoutingError, "Illegal argument sort=#{params[:sort]}"
-      end
-
     # Countries are the default region filter; the rest of the publicly indexed
     # loci sit behind a disclosure in the filter bar.
     @countries, @regions = Locus.locs_for_lifelist.partition { |loc| loc.loc_type == "country" }
 
-    @lifelist = Lifelist::Advanced.over(filter).sort(sorting)
+    @lifelist = klass.over(filter.merge(boolean_filters)).sort(sorting)
 
     # A locus param resolves to nil only when it is neither a real locus nor a
     # hardcoded country (PlaceholderCountry); such an unknown slug is a 404.
@@ -212,7 +203,7 @@ class LifelistController < ApplicationController
       month: /\A(0?[1-9]|1[0-2])\z/,
       day: /\A(0?[1-9]|[12][0-9]|3[01])\z/,
       locus: /\A[a-z0-9_\-]+\z/,
-      sort: /\A(class|last|count)?\z/,
+      sort: /\A(taxonomy|last|count)?\z/,
     }
 
     invalid = allowed_params.any? do |param, regex|

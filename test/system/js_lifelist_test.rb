@@ -19,29 +19,38 @@ class JSLifelistTest < ApplicationSystemTestCase
     JS
   end
 
-  test "sorting in place matches the server-rendered order" do
-    expected = ["taxonomy", "last", "count", nil].index_with do |sort|
-      visit lifelist_path(sort: sort)
+  def assert_sorts_in_place(path_helper, sorts)
+    expected = sorts.index_with do |sort|
+      visit public_send(path_helper, sort: sort)
       rendered_list
     end
 
-    visit lifelist_path
+    visit public_send(path_helper)
     page.execute_script("window.notReloaded = true")
 
     expected.each do |sort, list|
       find("a[data-sort-value='#{sort}']").click
       assert_selector "a.sort-current[data-sort-value='#{sort}']"
       assert_equal list, rendered_list, "sort=#{sort.inspect}"
-      assert_current_path lifelist_path(sort: sort)
+      assert_current_path public_send(path_helper, sort: sort)
     end
 
     assert page.evaluate_script("window.notReloaded")
   end
 
+  test "basic list sorts in place to match the server-rendered order" do
+    assert_sorts_in_place(:lifelist_path, ["taxonomy", nil])
+  end
+
+  test "advanced list sorts in place to match the server-rendered order" do
+    assert_sorts_in_place(:advanced_list_path, ["taxonomy", "last", "count", nil])
+  end
+
   test "filter links follow the sort, and back restores the previous one" do
     visit lifelist_path
-    find("a[data-sort-value='count']").click
-    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :count)}']"
+    find("a[data-sort-value='taxonomy']").click
+    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :taxonomy)}']"
+    assert_selector ".lifelist-columns a.advanced[href='#{advanced_list_path(sort: :taxonomy)}']"
 
     page.go_back
     assert_selector "a.sort-current[data-sort-value='']"
