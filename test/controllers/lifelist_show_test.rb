@@ -211,6 +211,24 @@ class LifelistShowTest < ActionController::TestCase
     end
   end
 
+  test "headings for in-place sorting are in script blocks that text browsers skip" do
+    get :show, params: { locale: "en" }
+    assert_select "template", false
+    assert_select "script[type='text/html'][data-heading='taxonomy:Passeriformes|Passeridae']" do |blocks|
+      assert_match "<h2", blocks.first.text
+    end
+    assert_select "script[type='text/html'][data-heading='first:2010']", text: /First encounter in 2010/
+  end
+
+  test "More link and the in-place status are described for screen readers" do
+    get :show, params: { locale: "en" }
+    assert_select "a[data-lifelist-expand] .sr-only", text: "(last seen and number of encounters)"
+    assert_select "p.sr-only[aria-live=polite][data-lifelist-status]" do |status|
+      assert_equal "Sorted by %{column}", status.first["data-sorted"]
+      assert_equal "Added last seen and number of encounters", status.first["data-expanded"]
+    end
+  end
+
   test "lifelist rejects the legacy taxonomy sort value" do
     assert_raise(ActionController::RoutingError) { get :show, params: { sort: "class" } }
   end
@@ -235,7 +253,7 @@ class LifelistShowTest < ActionController::TestCase
   test "More link opens the full view and keeps the filters and the sort" do
     get :show, params: { month: 6, year: 2010, sort: "taxonomy", exclude_heard_only: "true", locale: "en" }
     assert_select ".lifelist-columns a[data-lifelist-expand][href=?]",
-      list_path(month: 6, year: 2010, sort: :taxonomy, exclude_heard_only: true, full: true), text: "More"
+      list_path(month: 6, year: 2010, sort: :taxonomy, exclude_heard_only: true, full: true), text: /\AMore\b/
   end
 
   test "empty month list is a soft 404" do

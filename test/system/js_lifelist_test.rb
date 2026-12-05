@@ -52,12 +52,15 @@ class JSLifelistTest < ApplicationSystemTestCase
 
     find("a[data-lifelist-expand]").click
     assert_selector ".lifelist-full .lifer-count", count: 4
+    assert_selector "a[data-sort-value='last']:focus"
+    assert_selector "[data-lifelist-status]", text: I18n.t("lifelist.list.status.expanded", locale: :uk), visible: :all
     assert_current_path lifelist_path(sort: :taxonomy, full: true)
     assert_no_selector "a[data-lifelist-expand]"
     assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :taxonomy, full: true)}']"
 
     find("a[data-sort-value='count']").click
     assert_selector "a.sort-current[data-sort-value='count']"
+    assert_selector "[data-lifelist-status]", text: I18n.t("lifelist.list.status.sorted", locale: :uk).sub("%{column}", I18n.t("lifelist.list.columns.obs_count", locale: :uk)), visible: :all
     assert_current_path lifelist_path(sort: :count, full: true)
     assert page.evaluate_script("window.notReloaded")
   end

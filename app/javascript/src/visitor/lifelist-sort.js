@@ -1,8 +1,8 @@
 // Sorts the lifelist (or its winter variant) in place when a column header sort link
 // is clicked, and expands it to the full view when "More" is, instead of
 // reloading the page. Rows carry their sort and section keys as data
-// attributes, and the server renders a <template> heading for every section
-// any sort can produce (see lifelist/list/_list.html.haml).
+// attributes, and the server renders the heading of every section any sort can
+// produce in a script block (see lifelist/list/_heading_templates.html.haml).
 
 const COMPARATORS = {
   "": (a, b) => compareStrings(b.dataset.first, a.dataset.first),
@@ -29,7 +29,7 @@ function compareStrings(a, b) {
 function sortList(container, sort) {
   const rows = [...container.querySelectorAll(".lifelist-entries > li")].sort(COMPARATORS[sort]);
   const headings = new Map(
-    [...container.querySelectorAll("template[data-heading]")].map((t) => [t.dataset.heading, t])
+    [...container.querySelectorAll("script[data-heading]")].map((s) => [s.dataset.heading, s.textContent])
   );
   const sectionKey = SECTION_KEYS[sort];
 
@@ -66,7 +66,7 @@ function sortList(container, sort) {
     const section = document.createElement("section");
     section.className = "[&+section]:mt-8";
     const heading = headings.get(group.key);
-    if (heading) section.append(heading.content.cloneNode(true));
+    if (heading) section.insertAdjacentHTML("afterbegin", heading);
     section.append(list);
     fragment.append(section);
   }
@@ -103,10 +103,23 @@ function updateLinks(params) {
   });
 }
 
+// Screen readers hear in-place changes through a polite live region, whose
+// data attributes hold the localized messages. It is cleared first so that a
+// repeated message is announced again.
+function announce(key, column = "") {
+  const status = document.querySelector("[data-lifelist-status]");
+  if (!status) return;
+  const message = status.dataset[key].replace("%{column}", column);
+  status.textContent = "";
+  setTimeout(() => { status.textContent = message; }, 100);
+}
+
 function applySort(container, sort) {
   sortList(container, sort);
   updateHeader(container, sort);
   updateLinks({ sort });
+  const label = container.querySelector(`a[data-sort-value="${sort}"] .sort-label`);
+  if (label) announce("sorted", label.textContent);
 }
 
 function currentSort() {
@@ -145,6 +158,9 @@ async function expand(container, link) {
     container.className = fresh.className;
     container.replaceChildren(...fresh.childNodes);
     restoreScroll(container, anchor);
+    // The activated link is gone; move focus to the first added column.
+    container.querySelector('a[data-sort-value="last"]')?.focus({ preventScroll: true });
+    announce("expanded");
 
     updateLinks({ full: "true" });
     window.history.pushState({ lifelistFull: true }, "", link.href);

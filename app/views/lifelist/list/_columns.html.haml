@@ -18,4 +18,5 @@
     %div{class: "col-span-full justify-self-end md:col-span-1 md:col-start-3 md:row-start-1 font-bold"}
       = link_to(amended_params(full: "true"), class: "sort-link", data: {lifelist_expand: true, follows_sort: true}) do
         %span.sort-label= t("lifelist.list.columns.more")
+        %span.sr-only= t("lifelist.list.columns.more_hint")
         %span.sort-icon.fas.fa-caret-right{"aria-hidden": true}
