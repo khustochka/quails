@@ -177,7 +177,7 @@
   }
 }
 
-// Sort links and the "More" (full view) link in the column labels. The bullet rule on bare `ul` in
+// Sort and "More" links in the column labels. The bullet rule on bare `ul` in
 // app2/global.css beats utilities, so it is cleared here. The link's global
 // underline moves from the `a` to its label, leaving the arrow inside the
 // link plain.
@@ -192,19 +192,15 @@
   }
 
   a.sort-link,
-  a.sort-link:hover,
-  a.more-columns,
-  a.more-columns:hover {
+  a.sort-link:hover {
     border-bottom: none;
   }
 
-  .sort-link .sort-label,
-  .more-columns .sort-label {
+  .sort-link .sort-label {
     border-bottom: 1px solid var(--color-green-link-border);
   }
 
-  .sort-link:hover .sort-label,
-  .more-columns:hover .sort-label {
+  .sort-link:hover .sort-label {
     border-bottom-color: var(--color-green-link-border-hover);
   }
 
@@ -251,7 +247,7 @@
       padding: 1.125rem 0;
     }
 
-    // Last seen and encounter count columns on the advanced list.
+    // Last seen and encounter count columns in the full view.
     .lifelist-full & {
       @media (min-width: 768px) {
         grid-template-columns: 3.75rem minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) 7rem;

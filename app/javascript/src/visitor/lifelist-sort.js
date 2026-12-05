@@ -113,10 +113,6 @@ function currentSort() {
   return new URL(window.location.href).searchParams.get("sort") || "";
 }
 
-function isFull(container) {
-  return container.classList.contains("lifelist-full");
-}
-
 function plainClick(event) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
 }
@@ -186,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // the server has.
   window.addEventListener("popstate", () => {
     const full = new URL(window.location.href).searchParams.has("full");
-    if (full !== isFull(container)) window.location.reload();
+    if (full !== container.classList.contains("lifelist-full")) window.location.reload();
     else applySort(container, currentSort());
   });
 });

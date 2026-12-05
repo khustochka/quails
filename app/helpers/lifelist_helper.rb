@@ -49,15 +49,11 @@ module LifelistHelper
     end
   end
 
-  def lifelist_filters_active?
-    boolean_filters.any?
-  end
-
   # Fragment cache for a lifelist page or its list fragment. A month combined
   # with any other filter multiplies into too many pages to cache.
   def lifelist_cache(**key, &)
     do_not_cache = params[:month] &&
-      (params[:locus] || params[:sort] || params[:year] || params[:day] || lifelist_filters_active?)
+      (params[:locus] || params[:sort] || params[:year] || params[:day] || boolean_filters.any?)
     cache_unless(do_not_cache,
       amended_params(admin: current_user.admin?, key: Quails::CacheKey.lifelist, locale: I18n.locale, **key), &)
   end

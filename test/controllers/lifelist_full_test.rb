@@ -32,19 +32,6 @@ class LifelistFullTest < ActionController::TestCase
     end
   end
 
-  test "basic list loads first encounters only" do
-    get :show
-    assert_kind_of Lifelist::FirstSeen, assigns(:lifelist)
-  end
-
-  test "last and count sorts turn on the full view" do
-    ["last", "count"].each do |sort|
-      get :show, params: { sort: sort }
-      assert_kind_of Lifelist::Advanced, assigns(:lifelist)
-      assert_select ".lifelist-full"
-    end
-  end
-
   test "an unrecognised full value leaves the full view off" do
     get :show, params: { full: "false" }
     assert_kind_of Lifelist::FirstSeen, assigns(:lifelist)
@@ -66,8 +53,10 @@ class LifelistFullTest < ActionController::TestCase
 
   test "lifelist ordered by last seen shows the latest encounter of each species" do
     later = create(:observation, taxon: taxa(:bomgar), card: create(:card, observ_date: "2011-03-05", locus: loci(:kyiv)))
+    # The sort turns on the full view by itself.
     get :show, params: { sort: "last", locale: "en" }
     assert_response :success
+    assert_select ".lifelist-full"
     assert_equal later.id, assigns(:lifelist).first.last_seen.id
     assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.last", year: 2011, locale: "en")
     assert_select "h2", text: I18n.t("lifelist.by_date.seen_in.first", year: 2011, locale: "en"), count: 0
@@ -111,10 +100,12 @@ class LifelistFullTest < ActionController::TestCase
     assert_select "[data-lifelist-sortable].lifelist-full"
     assert_select ".lifelist-filters", false
     assert_select "h1", false
-    assert_includes response.headers["Vary"], "X-Lifelist-Fragment"
   end
 
-  test "full page response varies by the fragment header" do
+  test "page and fragment responses vary by the fragment header" do
+    get :show
+    assert_includes response.headers["Vary"], "X-Lifelist-Fragment"
+    request.headers["X-Lifelist-Fragment"] = "1"
     get :show
     assert_includes response.headers["Vary"], "X-Lifelist-Fragment"
   end

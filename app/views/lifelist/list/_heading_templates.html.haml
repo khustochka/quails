@@ -2,7 +2,7 @@
 -# Keyed as the rows' section data attributes are (see `lifelist_row_data`).
 -# A date sort narrowed to one year has no year headings.
 - if params[:year].blank?
-  - (full ? [:first, :last] : [:first]).each do |encounter|
+  - (full_lifelist? ? [:first, :last] : [:first]).each do |encounter|
     - @lifelist.map { |lifer| lifelist_section_year(lifelist_encounter(lifer, encounter), winter) }.uniq.each do |year|
       %template{data: {heading: "#{encounter}:#{year}"}}
         = render "lifelist/list/year_heading", encounter: encounter, year: year, winter: winter

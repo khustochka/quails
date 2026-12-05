@@ -13,7 +13,7 @@ class LifelistControllerTest < ActionController::TestCase
     ]
   end
 
-  test "get index" do
+  test "get overview" do
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
     end
@@ -22,7 +22,7 @@ class LifelistControllerTest < ActionController::TestCase
     assert_response :success
   end
 
-  test "index renders with no observations" do
+  test "overview renders with no observations" do
     Observation.destroy_all
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
@@ -31,7 +31,7 @@ class LifelistControllerTest < ActionController::TestCase
     assert_response :success
   end
 
-  test "index shows an empty list for a hardcoded country with no locus row" do
+  test "overview shows an empty list for a hardcoded country with no locus row" do
     # Canada has observations here but no Locus row; the placeholder must keep
     # its list empty instead of falling back to the unfiltered global list.
     create(:observation, taxon: taxa(:pasdom),
@@ -43,7 +43,7 @@ class LifelistControllerTest < ActionController::TestCase
     assert_equal 0, assigns(:list_canada).total_count
   end
 
-  test "index hides hidden observations from visitors" do
+  test "overview hides hidden observations from visitors" do
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
     end
@@ -53,7 +53,7 @@ class LifelistControllerTest < ActionController::TestCase
     assert_select ".sp_link_long", text: /Black-headed Wagtail/, count: 0
   end
 
-  test "index shows hidden observations to admin" do
+  test "overview shows hidden observations to admin" do
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
     end

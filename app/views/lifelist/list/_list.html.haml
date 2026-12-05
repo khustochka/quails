@@ -2,15 +2,16 @@
 -# The sortable list: column labels, the server-sorted sections, and a heading
 -# template for every section any sort could produce. `lifelist-sort.js`
 -# re-sorts the rows in place from their data attributes; the sort links still
--# work as plain links without it. `full` lists Lifelist::FullLifer entries
--# (first and last encounter, encounter count) rather than first encounters.
-%div{class: ("lifelist-full" if full), data: {lifelist_sortable: true}}
-  = render "lifelist/list/columns", full: full
+-# work as plain links without it. The full view lists Lifelist::FullLifer
+-# entries (first and last encounter, encounter count) rather than first
+-# encounters.
+%div{class: ("lifelist-full" if full_lifelist?), data: {lifelist_sortable: true}}
+  = render "lifelist/list/columns"
   - case params[:sort]
   - when "taxonomy"
-    = render "lifelist/list/taxonomy", winter: winter, full: full
+    = render "lifelist/list/taxonomy", winter: winter
   - when "count"
-    = render "lifelist/list/count", winter: winter, full: full
+    = render "lifelist/list/count", winter: winter
   - else
-    = render "lifelist/list/date", winter: winter, full: full
-  = render "lifelist/list/heading_templates", winter: winter, full: full
+    = render "lifelist/list/date", winter: winter
+  = render "lifelist/list/heading_templates", winter: winter

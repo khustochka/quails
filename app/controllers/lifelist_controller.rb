@@ -106,12 +106,14 @@ class LifelistController < ApplicationController
   # value is dropped rather than rejected: these are shareable URLs, where a
   # stray value should degrade to the unfiltered page.
   def normalize_boolean_filters
-    BOOLEAN_FILTERS.each do |name|
-      if BOOLEAN_FILTER_ON.include?(params[name])
-        params[name] = "true"
-      else
-        params.delete(name)
-      end
+    BOOLEAN_FILTERS.each { |name| normalize_flag(name) }
+  end
+
+  def normalize_flag(name)
+    if BOOLEAN_FILTER_ON.include?(params[name])
+      params[name] = "true"
+    else
+      params.delete(name)
     end
   end
 
@@ -119,15 +121,11 @@ class LifelistController < ApplicationController
     BOOLEAN_FILTERS.select { |name| params[name] }.index_with(true)
   end
 
-  # Canonicalizes `full` the way the boolean filters are, and sets it for the
-  # sorts that need it, so that every link built from `significant_params`
-  # keeps the full view.
+  # Set for the sorts that need it, so that every link built from
+  # `significant_params` keeps the full view.
   def normalize_full
-    if BOOLEAN_FILTER_ON.include?(params[:full]) || FULL_SORTS.include?(params[:sort])
-      params[:full] = "true"
-    else
-      params.delete(:full)
-    end
+    params[:full] = "true" if FULL_SORTS.include?(params[:sort])
+    normalize_flag(:full)
   end
 
   # Adds each species' last encounter and encounter count to the first.

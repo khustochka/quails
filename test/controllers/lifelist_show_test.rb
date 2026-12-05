@@ -200,6 +200,7 @@ class LifelistShowTest < ActionController::TestCase
     [nil, "taxonomy"].each do |sort|
       get :show, params: { sort: sort, locale: "en" }.compact
       assert_response :success
+      assert_kind_of Lifelist::FirstSeen, assigns(:lifelist)
       assert_select ".lifelist-full", false
       assert_select ".lifelist-columns li", text: "First seen"
       assert_select ".lifelist-columns li", text: "Last seen", count: 0

@@ -2,12 +2,9 @@
 -# Page title for the lifelist (a day applies only within a month).
 - month_name = t("date.common_month_names")[params[:month].to_i] if params[:month]
 - locus_suffix = "(#{@lifelist.locus.name})" if params[:locus]
-- if params[:month] && params[:day]
-  - title_key = params[:year] ? "yeardaylist" : "daylist"
+- if params[:month]
+  - title_key = "#{"year" if params[:year]}#{params[:day] ? "day" : "month"}list"
   = [t("lifelist.title.#{title_key}", day: params[:day], month: month_name, year: params[:year]), locus_suffix].compact.join(" ")
-- elsif params[:month]
-  - title_key = params[:year] ? "yearmonthlist" : "monthlist"
-  = [t("lifelist.title.#{title_key}", month: month_name, year: params[:year]), locus_suffix].compact.join(" ")
 - elsif params[:year]
   = [t("lifelist.title.yearlist", year: params[:year]), locus_suffix].compact.join(" ")
 - elsif @lifelist.locus.is_a?(PlaceholderCountry)

@@ -10,5 +10,5 @@
     - if params[:year].blank?
       = render "lifelist/list/year_heading", encounter: encounter, year: year, winter: winter
     %ol.lifelist-entries{reversed: true, start: remaining}
-      = render partial: "lifelist/lifer", collection: species_list, locals: {total_count: remaining, winter: winter, full: full}
+      = render partial: "lifelist/lifer", collection: species_list, locals: {total_count: remaining, winter: winter}
   - remaining -= species_list.size
