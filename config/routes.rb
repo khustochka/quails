@@ -178,9 +178,7 @@ Rails.application.routes.draw do
   end
 
   scope "(:locale)", locale: /en|ru/ do
-    get "/lifelist/overview" => "lifelist#index", as: :lists_overview
-
-    get "/lifelist/advanced" => "lifelist#advanced", as: :advanced_list
+    get "/lifelist/overview" => "lifelist#overview", as: :lists_overview
 
     get "/lifelist/winter" => "lifelist#winter", as: :winter_list
 
@@ -190,11 +188,11 @@ Rails.application.routes.draw do
 
     get "/lifelist/chart" => "lifelist#chart"
 
-    get "/lifelist" => "lifelist#basic", as: :lifelist
+    get "/lifelist" => "lifelist#show", as: :lifelist
 
     # A locus slug must contain at least one non-digit, otherwise it would be
     # indistinguishable from a year. All-digit slugs cannot be routed here.
-    get "/lifelist(/:locus)(/:year)" => "lifelist#basic", as: :list,
+    get "/lifelist(/:locus)(/:year)" => "lifelist#show", as: :list,
       locus: /\d*[a-zA-Z_][a-zA-Z_\d]*/,
       year: /\d{4}/
   end

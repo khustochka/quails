@@ -5,23 +5,22 @@
 -# list's left edge, spanning the number and species columns. Same grid as
 -# `.lifelist-entries`: from 768px up each other label sits over its column;
 -# below that the entries stack their values under the species, so the labels
--# wrap as one row across the full width. The basic list ends the row with a
--# link to the advanced list, right-aligned in the first seen column's cell
--# from 768px up and on a row of its own below that.
-- advanced_link = !(winter || full)
+-# wrap as one row across the full width. Without the full view, the row ends
+-# with a "More" link to it, right-aligned in the first seen column's cell from
+-# 768px up and on a row of its own below that; `lifelist-sort.js` expands the
+-# list in place instead of following it.
 - md_columns = full ? "md:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]" : "md:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)]"
 .lifelist-columns{class: ["grid grid-cols-[3.25rem_minmax(0,1fr)]", md_columns, %w[gap-x-3 md:gap-x-6 py-2 mb-4 has-[+.lifelist-entries]:mb-0 border-y border-[#d4d4cc] text-sm font-semibold text-[#555]]]}
   %ul{class: "col-span-full flex flex-wrap gap-x-4 gap-y-1 p-0 m-0 md:contents"}
     %li{class: "md:col-start-1 md:col-span-2"}
-      %span.sort-by-label= t("lifelist.basic.filter.sort_by")
+      %span.sort-by-label= t("lifelist.list.filter.sort_by")
       = lifelist_sort_link(t("lifelist.sorting.taxonomy"), :taxonomy)
-    %li{class: ("md:col-start-3 md:row-start-1" if advanced_link)}= lifelist_sort_link(t("lifelist.basic.columns.first_seen"), nil)
+    %li{class: ("md:col-start-3 md:row-start-1" unless full)}= lifelist_sort_link(t("lifelist.list.columns.first_seen"), nil)
     - if full
-      %li= lifelist_sort_link(t("lifelist.basic.columns.last_seen"), :last)
-      %li{class: "md:text-right"}= lifelist_sort_link(t("lifelist.basic.columns.obs_count"), :count)
-  - if advanced_link
-    - advanced_url = significant_params.slice(:year, :month, :locus, :sort, *LifelistController::BOOLEAN_FILTERS).merge(action: :advanced)
+      %li= lifelist_sort_link(t("lifelist.list.columns.last_seen"), :last)
+      %li{class: "md:text-right"}= lifelist_sort_link(t("lifelist.list.columns.obs_count"), :count)
+  - unless full
     %div{class: "col-span-full justify-self-end md:col-span-1 md:col-start-3 md:row-start-1 font-bold"}
-      = link_to(advanced_url, class: "advanced", data: {follows_sort: true}) do
-        %span.sort-label= t("lifelist.basic.columns.more")
+      = link_to(amended_params(full: "true"), class: "more-columns", data: {lifelist_expand: true, follows_sort: true}) do
+        %span.sort-label= t("lifelist.list.columns.more")
         %span.sort-icon.fas.fa-caret-right{"aria-hidden": true}

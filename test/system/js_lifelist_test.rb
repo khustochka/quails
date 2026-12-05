@@ -19,20 +19,20 @@ class JSLifelistTest < ApplicationSystemTestCase
     JS
   end
 
-  def assert_sorts_in_place(path_helper, sorts)
+  def assert_sorts_in_place(path_helper, sorts, **params)
     expected = sorts.index_with do |sort|
-      visit public_send(path_helper, sort: sort)
+      visit public_send(path_helper, sort: sort, **params)
       rendered_list
     end
 
-    visit public_send(path_helper)
+    visit public_send(path_helper, **params)
     page.execute_script("window.notReloaded = true")
 
     expected.each do |sort, list|
       find("a[data-sort-value='#{sort}']").click
       assert_selector "a.sort-current[data-sort-value='#{sort}']"
       assert_equal list, rendered_list, "sort=#{sort.inspect}"
-      assert_current_path public_send(path_helper, sort: sort)
+      assert_current_path public_send(path_helper, sort: sort, **params)
     end
 
     assert page.evaluate_script("window.notReloaded")
@@ -42,18 +42,33 @@ class JSLifelistTest < ApplicationSystemTestCase
     assert_sorts_in_place(:lifelist_path, ["taxonomy", nil])
   end
 
-  test "advanced list sorts in place to match the server-rendered order" do
-    assert_sorts_in_place(:advanced_list_path, ["taxonomy", "last", "count", nil])
+  test "full view sorts in place to match the server-rendered order" do
+    assert_sorts_in_place(:lifelist_path, ["taxonomy", "last", "count", nil], full: true)
   end
 
-  test "filter links follow the sort, and back restores the previous one" do
+  test "More expands the list in place, keeping the filters and the sort" do
+    visit lifelist_path(sort: :taxonomy)
+    page.execute_script("window.notReloaded = true")
+
+    find("a[data-lifelist-expand]").click
+    assert_selector ".lifelist-full .lifer-count", count: 4
+    assert_current_path lifelist_path(sort: :taxonomy, full: true)
+    assert_no_selector "a[data-lifelist-expand]"
+    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :taxonomy, full: true)}']"
+
+    find("a[data-sort-value='count']").click
+    assert_selector "a.sort-current[data-sort-value='count']"
+    assert_current_path lifelist_path(sort: :count, full: true)
+    assert page.evaluate_script("window.notReloaded")
+  end
+
+  test "back from the full view restores the basic list" do
     visit lifelist_path
-    find("a[data-sort-value='taxonomy']").click
-    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :taxonomy)}']"
-    assert_selector ".lifelist-columns a.advanced[href='#{advanced_list_path(sort: :taxonomy)}']"
+    find("a[data-lifelist-expand]").click
+    assert_selector ".lifelist-full"
 
     page.go_back
-    assert_selector "a.sort-current[data-sort-value='']"
-    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010)}']"
+    assert_no_selector ".lifelist-full"
+    assert_selector "a[data-lifelist-expand]"
   end
 end

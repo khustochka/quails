@@ -1,7 +1,8 @@
-// Sorts the lifelist (basic, winter or advanced) in place when a column header
-// sort link is clicked, instead of reloading the page. Rows carry their sort
-// and section keys as data attributes, and the server renders a <template> heading for
-// every section any sort can produce (see lifelist/basic/_list.html.haml).
+// Sorts the lifelist (or its winter variant) in place when a column header sort link
+// is clicked, and expands it to the full view when "More" is, instead of
+// reloading the page. Rows carry their sort and section keys as data
+// attributes, and the server renders a <template> heading for every section
+// any sort can produce (see lifelist/list/_list.html.haml).
 
 const COMPARATORS = {
   "": (a, b) => compareStrings(b.dataset.first, a.dataset.first),
@@ -86,13 +87,18 @@ function updateHeader(container, sort) {
   });
 }
 
-// Filter, language and advanced list links carry the sort, so they must
-// follow it.
-function updateLinks(sort) {
+// Filter, language and "More" links carry the sort and the full view, so
+// they must follow them. `params` maps a query parameter to its new value, or
+// to null to drop it.
+function updateLinks(params) {
   document.querySelectorAll(".lifelist-filters a[href], .translated a[href], a[data-follows-sort]").forEach((link) => {
     const url = new URL(link.href);
-    if (sort) url.searchParams.set("sort", sort);
-    else url.searchParams.delete("sort");
+    for (const [name, value] of Object.entries(params)) {
+      if (value) url.searchParams.set(name, value);
+      else url.searchParams.delete(name);
+    }
+    // Key order as the server writes it, so that equal links stay equal.
+    url.searchParams.sort();
     link.setAttribute("href", url.pathname + url.search + url.hash);
   });
 }
@@ -100,11 +106,55 @@ function updateLinks(sort) {
 function applySort(container, sort) {
   sortList(container, sort);
   updateHeader(container, sort);
-  updateLinks(sort);
+  updateLinks({ sort });
 }
 
 function currentSort() {
   return new URL(window.location.href).searchParams.get("sort") || "";
+}
+
+function isFull(container) {
+  return container.classList.contains("lifelist-full");
+}
+
+function plainClick(event) {
+  return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
+}
+
+// The topmost row in view and its distance from the top of the viewport, so
+// that the same species can be kept in place when the rows are replaced.
+function scrollAnchor(container) {
+  const row = [...container.querySelectorAll(".lifelist-entries > li")]
+    .find((li) => li.getBoundingClientRect().bottom > 0);
+  return row && { taxon: row.dataset.taxon, top: row.getBoundingClientRect().top };
+}
+
+function restoreScroll(container, anchor) {
+  const row = anchor && container.querySelector(`.lifelist-entries > li[data-taxon="${anchor.taxon}"]`);
+  if (row) window.scrollBy(0, row.getBoundingClientRect().top - anchor.top);
+}
+
+// Replaces the list with the full view (last seen and encounter count
+// columns) fetched from the server. Anything but the expected fragment, such
+// as a proxy's challenge page served as a 200, falls back to plain navigation.
+async function expand(container, link) {
+  link.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch(link.href, { headers: { "X-Lifelist-Fragment": "1" } });
+    const html = response.ok ? await response.text() : "";
+    const fresh = new DOMParser().parseFromString(html, "text/html").querySelector("[data-lifelist-sortable].lifelist-full");
+    if (!fresh) throw new Error("Unexpected lifelist fragment");
+
+    const anchor = scrollAnchor(container);
+    container.className = fresh.className;
+    container.replaceChildren(...fresh.childNodes);
+    restoreScroll(container, anchor);
+
+    updateLinks({ full: "true" });
+    window.history.pushState({ lifelistFull: true }, "", link.href);
+  } catch {
+    window.location.href = link.href;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -112,8 +162,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!container) return;
 
   container.addEventListener("click", (event) => {
+    if (!plainClick(event)) return;
+
+    const more = event.target.closest("a[data-lifelist-expand]");
+    if (more) {
+      event.preventDefault();
+      if (!more.hasAttribute("aria-busy")) expand(container, more);
+      return;
+    }
+
     const link = event.target.closest("a[data-sort-value]");
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (!link) return;
 
     event.preventDefault();
     const sort = link.dataset.sortValue;
@@ -123,5 +182,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.history.pushState({ lifelistSort: sort }, "", link.href);
   });
 
-  window.addEventListener("popstate", () => applySort(container, currentSort()));
+  // Going back across the expansion needs the other set of rows, which only
+  // the server has.
+  window.addEventListener("popstate", () => {
+    const full = new URL(window.location.href).searchParams.has("full");
+    if (full !== isFull(container)) window.location.reload();
+    else applySort(container, currentSort());
+  });
 });

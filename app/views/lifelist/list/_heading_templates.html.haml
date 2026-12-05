@@ -5,7 +5,7 @@
   - (full ? [:first, :last] : [:first]).each do |encounter|
     - @lifelist.map { |lifer| lifelist_section_year(lifelist_encounter(lifer, encounter), winter) }.uniq.each do |year|
       %template{data: {heading: "#{encounter}:#{year}"}}
-        = render "lifelist/basic/year_heading", encounter: encounter, year: year, winter: winter
+        = render "lifelist/list/year_heading", encounter: encounter, year: year, winter: winter
 - @lifelist.map { |lifer| [lifer.species.order, lifer.species.family] }.uniq.each do |order, family|
   %template{data: {heading: "taxonomy:#{order}|#{family}"}}
-    = render "lifelist/basic/taxonomy_heading", order: order, family: family
+    = render "lifelist/list/taxonomy_heading", order: order, family: family

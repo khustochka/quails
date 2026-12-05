@@ -14,7 +14,7 @@
   #googleMap{data: {map_enabled: map_enabled, map_mode: "map-global",
                     summary_label: t(".summary", species: "%{species}", cards: "%{cards}"),
                     lifelist_label: t(".lifelist"),
-                    lifelist_url: advanced_list_path,
+                    lifelist_url: list_path(full: true),
                     ramp: ramp.join(",")}}
   .map-legend
     %h2= t(".legend_title")

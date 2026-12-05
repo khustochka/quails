@@ -4,7 +4,7 @@
 
 - chunked.each do |(order, family), species_list|
   %section{class: "[&+section]:mt-8"}
-    = render "lifelist/basic/taxonomy_heading", order: order, family: family
+    = render "lifelist/list/taxonomy_heading", order: order, family: family
     %ol.lifelist-entries{start: count_reached}
       = render partial: "lifelist/lifer", collection: species_list, locals: {count_reached: count_reached, winter: winter, full: full}
   - count_reached += species_list.size

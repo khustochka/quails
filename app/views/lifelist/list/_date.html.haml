@@ -8,7 +8,7 @@
 - @lifelist.to_a.chunk { |lifer| lifelist_section_year(lifelist_encounter(lifer, encounter), winter) }.each do |year, species_list|
   %section{class: "[&+section]:mt-8"}
     - if params[:year].blank?
-      = render "lifelist/basic/year_heading", encounter: encounter, year: year, winter: winter
+      = render "lifelist/list/year_heading", encounter: encounter, year: year, winter: winter
     %ol.lifelist-entries{reversed: true, start: remaining}
       = render partial: "lifelist/lifer", collection: species_list, locals: {total_count: remaining, winter: winter, full: full}
   - remaining -= species_list.size

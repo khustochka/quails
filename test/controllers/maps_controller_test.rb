@@ -48,10 +48,10 @@ class MapsControllerTest < ActionController::TestCase
     assert_select ".map-legend li", count: ramp.size
   end
 
-  test "global map links loci to the advanced lifelist" do
+  test "global map links loci to the full lifelist" do
     login_as_admin
     get :global
-    assert_select "#googleMap[data-lifelist-url=?]", advanced_list_path
+    assert_select "#googleMap[data-lifelist-url=?]", list_path(full: true)
   end
 
   test "loci JSON keeps private loci out of the payload" do

@@ -68,13 +68,20 @@ class LifelistWinterTest < ActionController::TestCase
     assert_select ".lifelist-page h3"
   end
 
-  test "winter list has no advanced list link" do
-    get :winter
-    assert_select ".lifelist-columns a.advanced", false
+  test "winter list has a full view" do
+    get :winter, params: { full: "true", locale: "en" }
+    assert_response :success
+    assert_kind_of Lifelist::Advanced, assigns(:lifelist)
+    assert_select ".lifelist-full .lifelist-columns li", text: "Last seen"
+    assert_select ".lifelist-columns a[data-lifelist-expand]", false
+    # The calendar-year counterpart keeps the full view.
+    assert_select ".lifelist-filters a.advanced[href=?]", list_path(full: true)
   end
 
-  test "winter list rejects advanced sorts" do
-    assert_raise(ActionController::RoutingError) { get :winter, params: { sort: "count" } }
+  test "show winter list ordered by last seen" do
+    get :winter, params: { sort: "last", locale: "en" }
+    assert_response :success
+    assert_select "h2", text: "Last encounter in winter 2009–10:"
   end
 
   test "winter list fails on invalid sort option" do

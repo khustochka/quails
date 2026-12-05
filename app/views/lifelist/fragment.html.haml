@@ -1,0 +1,5 @@
+-# frozen_string_literal: true
+-# Only the list, for `lifelist-sort.js` to expand the full view in place.
+- unless @lifelist.blank?
+  - lifelist_cache(fragment: true) do
+    = render "lifelist/list/list", winter: action_name == "winter", full: full_lifelist?

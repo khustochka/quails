@@ -18,7 +18,7 @@
   %div
     - if @lifelist.present?
       %ul.horiz-list.filter-list
-        %strong= t('lifelist.basic.filter.sort_by')
+        %strong= t('lifelist.list.filter.sort_by')
         - [nil, :by_taxonomy].each do |sort|
           - label_text = t(sort || :by_date, scope: 'lifelist.menus.sort_option')
           %li
@@ -26,15 +26,15 @@
               %span= label_text
         %li
           %b= link_to t('lifelist.menus.basic'),
-                      significant_params.slice(:year, :locus).merge(action: :basic),
+                      significant_params.slice(:year, :locus).merge(action: :show),
                       class: 'advanced'
           %b= link_to t('lifelist.menus.advanced'),
-                      significant_params.slice(:year, :locus).merge(action: :advanced),
+                      significant_params.slice(:year, :locus).merge(action: :show, full: true),
                       class: 'advanced'
 
     - if @lifelist.blank?
       %ul
-        %li= t('lifelist.basic.no_species')
+        %li= t('lifelist.list.no_species')
     - else
       = render "lifelist/ebird/#{params[:sort] || "by_date"}"
 

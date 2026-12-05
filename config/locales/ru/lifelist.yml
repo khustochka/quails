@@ -18,7 +18,7 @@
         united_kingdom: Список Великобритании
         poland: Список Польши
 
-    index:
+    overview:
       title: Списки
       see_also: См. также
       records_and_stats: Рекорды и статистика
@@ -28,7 +28,7 @@
       subtitle: Систематика eBird/Clements
 
 
-    basic:
+    list:
 
       columns:
         species: Вид
@@ -58,6 +58,7 @@
         first: 'Впервые встречены в %{year} году:'
         first_winter: 'Впервые встречены зимой %{season}:'
         last: 'Последний раз встречены в %{year} году:'
+        last_winter: 'Последний раз встречены зимой %{season}:'
 
 
     menus:

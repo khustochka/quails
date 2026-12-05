@@ -55,7 +55,7 @@ class LociControllerTest < ActionController::TestCase
       assert_select "a[href=?]", locus_path(loci(:kyiv)), text: "Kyiv City"
     end
     assert_select "ul.admin-shortcuts a[href=?][target=_blank]",
-      advanced_list_path(locus: "kiev_obl"), text: "Lifelist"
+      list_path(locus: "kiev_obl", full: true), text: "Lifelist"
   end
 
   test "show locus links coordinates to Google Maps" do

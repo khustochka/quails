@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module LifelistHelper
-  # Basic lifelist filter bar (app2 layout). Below 768px the label sits on its
+  # Lifelist filter bar (app2 layout). Below 768px the label sits on its
   # own line above the pills; from 768px up it shares the line, with every row's
   # pills starting at the same offset.
   FILTER_ROW_CLASSES = %w[
@@ -53,10 +53,19 @@ module LifelistHelper
     boolean_filters.any?
   end
 
+  # Fragment cache for a lifelist page or its list fragment. A month combined
+  # with any other filter multiplies into too many pages to cache.
+  def lifelist_cache(**key, &)
+    do_not_cache = params[:month] &&
+      (params[:locus] || params[:sort] || params[:year] || params[:day] || lifelist_filters_active?)
+    cache_unless(do_not_cache,
+      amended_params(admin: current_user.admin?, key: Quails::CacheKey.lifelist, locale: I18n.locale, **key), &)
+  end
+
   # " – Motorless – Seen" for whichever boolean filters are in effect, so that
   # filtered pages do not all share one title. Empty when none are.
   def lifelist_filter_title_suffix
-    boolean_filters.keys.map { |name| " – #{t("lifelist.basic.filter.#{name}")}" }.join
+    boolean_filters.keys.map { |name| " – #{t("lifelist.list.filter.#{name}")}" }.join
   end
 
   # A column header sort link, with an arrow inside the link: a double arrow
@@ -124,14 +133,14 @@ module LifelistHelper
   # instead) and to text browsers.
   def lifelist_toggle_option(name)
     active = boolean_filters[name]
-    label = t("lifelist.basic.filter.#{name}")
+    label = t("lifelist.list.filter.#{name}")
     classes = ["filter-toggle", ("toggle-on" if active)]
 
     link_to(amended_params(name => active ? nil : "true"), class: classes) do
       safe_join([
         lifelist_toggle_marker(active),
         label,
-        (tag.span(t("lifelist.basic.filter.remove"), class: "sr-only") if active),
+        (tag.span(t("lifelist.list.filter.remove"), class: "sr-only") if active),
       ].compact)
     end
   end

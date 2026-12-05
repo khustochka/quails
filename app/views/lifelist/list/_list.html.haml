@@ -5,12 +5,12 @@
 -# work as plain links without it. `full` lists Lifelist::FullLifer entries
 -# (first and last encounter, encounter count) rather than first encounters.
 %div{class: ("lifelist-full" if full), data: {lifelist_sortable: true}}
-  = render "lifelist/basic/columns", winter: winter, full: full
+  = render "lifelist/list/columns", full: full
   - case params[:sort]
   - when "taxonomy"
-    = render "lifelist/basic/taxonomy", winter: winter, full: full
+    = render "lifelist/list/taxonomy", winter: winter, full: full
   - when "count"
-    = render "lifelist/basic/count", winter: winter, full: full
+    = render "lifelist/list/count", winter: winter, full: full
   - else
-    = render "lifelist/basic/date", winter: winter, full: full
-  = render "lifelist/basic/heading_templates", winter: winter, full: full
+    = render "lifelist/list/date", winter: winter, full: full
+  = render "lifelist/list/heading_templates", winter: winter, full: full

@@ -17,7 +17,7 @@ class LifelistControllerTest < ActionController::TestCase
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
     end
-    get :index
+    get :overview
     assert_select ".sp_link_long", "House Sparrow Passer domesticus"
     assert_response :success
   end
@@ -27,7 +27,7 @@ class LifelistControllerTest < ActionController::TestCase
     %w(united_kingdom canada).each do |sl|
       create(:locus, slug: sl, loc_type: "country")
     end
-    get :index
+    get :overview
     assert_response :success
   end
 
@@ -37,7 +37,7 @@ class LifelistControllerTest < ActionController::TestCase
     create(:observation, taxon: taxa(:pasdom),
       card: create(:card, observ_date: "2010-06-20", locus: loci(:nyc)))
     create(:locus, slug: "united_kingdom", loc_type: "country")
-    get :index
+    get :overview
     assert_response :success
     assert_kind_of PlaceholderCountry, assigns(:list_canada).locus
     assert_equal 0, assigns(:list_canada).total_count
@@ -49,7 +49,7 @@ class LifelistControllerTest < ActionController::TestCase
     end
     create(:observation, taxon: taxa(:motfel), hidden: true,
       card: create(:card, observ_date: "2011-06-20", locus: loci(:nyc)))
-    get :index
+    get :overview
     assert_select ".sp_link_long", text: /Black-headed Wagtail/, count: 0
   end
 
@@ -60,7 +60,7 @@ class LifelistControllerTest < ActionController::TestCase
     create(:observation, taxon: taxa(:motfel), hidden: true,
       card: create(:card, observ_date: "2011-06-20", locus: loci(:nyc)))
     login_as_admin
-    get :index
+    get :overview
     assert_select ".sp_link_long", text: /Black-headed Wagtail/, count: 1
   end
 
@@ -149,6 +149,11 @@ class LifelistControllerTest < ActionController::TestCase
   test "eBird Lifelist page" do
     get :ebird
     assert_response :success
+  end
+
+  test "eBird Lifelist links to the full view" do
+    get :ebird, params: { locale: "en" }
+    assert_select "a.advanced[href=?]", list_path(full: true, locale: "en")
   end
 
   test "charts are rendered even with no observations" do

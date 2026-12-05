@@ -8,19 +8,31 @@ class LifelistController < ApplicationController
   # string "false" would read as on.
   BOOLEAN_FILTER_ON = ["true", "1"].freeze
 
-  layout "application2", only: [:index, :stats, :basic, :advanced, :winter]
+  # Sorts by a column that only the full view (`full=true`) shows; they turn it
+  # on by themselves.
+  FULL_SORTS = ["last", "count"].freeze
+
+  # Sent by `lifelist-sort.js` to get only the list, for expanding the full
+  # view in place.
+  FRAGMENT_HEADER = "X-Lifelist-Fragment"
+
+  layout "application2", only: [:overview, :stats, :show, :winter]
 
   administrative only: [:chart]
 
   before_action :normalize_boolean_filters
-  before_action :validate_params, only: [:advanced]
+  before_action :normalize_full, only: [:show, :winter]
+
+  # Responses differ by the fragment header, so caches must not mix them up.
+  after_action -> { response.headers["Vary"] = [response.headers["Vary"], FRAGMENT_HEADER].compact.join(", ") },
+    only: [:show, :winter]
 
   localized
 
   helper_method :grouped_by_country, :grouped_by_year_and_country, :total_species_count,
-    :record_species_day, :record_lifers_day, :boolean_filters
+    :record_species_day, :record_lifers_day, :boolean_filters, :full_lifelist?
 
-  def index
+  def overview
     @list_life = Lifelist::FirstSeen.full
     @list_current_year = Lifelist::FirstSeen.over(year: Settings.current_year)
 
@@ -38,38 +50,29 @@ class LifelistController < ApplicationController
     end
   end
 
-  def basic
-    allow_params(:year, :month, :locus, :sort, *BOOLEAN_FILTERS)
+  def show
+    allow_params(:year, :month, :day, :locus, :sort, :full, *BOOLEAN_FILTERS)
 
     raise ActionController::RoutingError, "Illegal argument month=#{params[:month]}" unless
       params[:month].nil? || params[:month].to_s =~ /\A(0?[1-9]|1[0-2])\z/
+    raise ActionController::RoutingError, "Illegal argument day=#{params[:day]}" unless
+      params[:day].nil? || params[:day].to_s =~ /\A(0?[1-9]|[12][0-9]|3[01])\z/
 
-    build_lifelist(Lifelist::FirstSeen, params.permit(:year, :month, :locus), basic_sorting)
+    build_lifelist(params.permit(:year, :month, :day, :locus))
 
     # The base lifelist and a country page (real or hardcoded) are valid even
     # when empty (e.g. an empty database). Only a narrowed view that ends up
     # empty is a soft 404.
     narrowed = params[:year] || params[:month] || boolean_filters.any?
-    render status: :not_found if narrowed && !@lifelist.has_species?
-  end
-
-  # The basic list's page with each species' last encounter and encounter count
-  # alongside the first, sortable by any of them.
-  def advanced
-    allow_params(:year, :month, :day, :locus, :sort, *BOOLEAN_FILTERS)
-
-    sorting = params[:sort] == "taxonomy" ? "class" : params[:sort]
-    build_lifelist(Lifelist::Advanced, params.permit(:year, :month, :day, :locus), sorting)
-
-    render status: :not_found unless @lifelist.has_species?
+    render_lifelist(narrowed && !@lifelist.has_species? ? :not_found : :ok)
   end
 
   def winter
-    allow_params(:year, :locus, :sort, *BOOLEAN_FILTERS)
+    allow_params(:year, :locus, :sort, :full, *BOOLEAN_FILTERS)
 
-    build_lifelist(Lifelist::FirstSeen, params.permit(:year, :locus).merge(winter: true), basic_sorting)
+    build_lifelist(params.permit(:year, :locus).merge(winter: true))
 
-    render status: :not_found unless @lifelist.has_species?
+    render_lifelist(@lifelist.has_species? ? :ok : :not_found)
   end
 
   def ebird
@@ -116,10 +119,26 @@ class LifelistController < ApplicationController
     BOOLEAN_FILTERS.select { |name| params[name] }.index_with(true)
   end
 
-  def basic_sorting
+  # Canonicalizes `full` the way the boolean filters are, and sets it for the
+  # sorts that need it, so that every link built from `significant_params`
+  # keeps the full view.
+  def normalize_full
+    if BOOLEAN_FILTER_ON.include?(params[:full]) || FULL_SORTS.include?(params[:sort])
+      params[:full] = "true"
+    else
+      params.delete(:full)
+    end
+  end
+
+  # Adds each species' last encounter and encounter count to the first.
+  def full_lifelist?
+    params[:full].present?
+  end
+
+  def lifelist_sorting
     case params[:sort]
-    when nil
-      nil
+    when nil, *FULL_SORTS
+      params[:sort]
     when "taxonomy"
       "class"
     else
@@ -127,9 +146,18 @@ class LifelistController < ApplicationController
     end
   end
 
-  # Shared by the lifelist pages that render the app2 filter bar: basic, its
-  # winter variant and advanced.
-  def build_lifelist(klass, filter, sorting)
+  # The whole page, or only the list when expanding the full view in place.
+  def render_lifelist(status)
+    if request.headers[FRAGMENT_HEADER]
+      render :fragment, layout: false, status: status
+    else
+      render status: status
+    end
+  end
+
+  # Shared by the lifelist pages that render the app2 filter bar: the lifelist
+  # and its winter variant.
+  def build_lifelist(filter)
     # An out-of-range year reaches Date.new via Observation.refine's winter
     # branch and would raise there, so reject it up front.
     raise ActionController::RoutingError, "Illegal argument year=#{params[:year]}" unless
@@ -139,7 +167,8 @@ class LifelistController < ApplicationController
     # loci sit behind a disclosure in the filter bar.
     @countries, @regions = Locus.locs_for_lifelist.partition { |loc| loc.loc_type == "country" }
 
-    @lifelist = klass.over(filter.merge(boolean_filters)).sort(sorting)
+    klass = full_lifelist? ? Lifelist::Advanced : Lifelist::FirstSeen
+    @lifelist = klass.over(filter.merge(boolean_filters)).sort(lifelist_sorting)
 
     # A locus param resolves to nil only when it is neither a real locus nor a
     # hardcoded country (PlaceholderCountry); such an unknown slug is a 404.
@@ -195,24 +224,5 @@ class LifelistController < ApplicationController
         end.join
         "(CASE #{country_mapper} END)"
       end
-  end
-
-  def validate_params
-    allowed_params = {
-      year: /\A\d{4}\z/,
-      month: /\A(0?[1-9]|1[0-2])\z/,
-      day: /\A(0?[1-9]|[12][0-9]|3[01])\z/,
-      locus: /\A[a-z0-9_\-]+\z/,
-      sort: /\A(taxonomy|last|count)?\z/,
-    }
-
-    invalid = allowed_params.any? do |param, regex|
-      value = params[param]
-      next false if value.blank?
-
-      !(value.is_a?(String) && value =~ regex)
-    end
-
-    render file: Rails.public_path.join("400.html"), status: :bad_request, layout: false if invalid
   end
 end

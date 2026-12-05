@@ -111,7 +111,9 @@ export function initMapGlobal(mapEl) {
           summary.textContent = summaryText(locus.species.length, locus.cards);
 
           var link = document.createElement("a");
-          link.href = lifelistUrl + "?locus=" + encodeURIComponent(locus.slug);
+          var url = new URL(lifelistUrl, window.location.origin);
+          url.searchParams.set("locus", locus.slug);
+          link.href = url.pathname + url.search;
           link.textContent = lifelistLabel;
           link.target = "_blank";
           link.rel = "noopener";

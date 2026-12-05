@@ -18,7 +18,7 @@
         united_kingdom: UK List
         poland: Poland List
 
-    index:
+    overview:
       title: The Lists
       records_and_stats: Stats and achievements
 
@@ -26,7 +26,7 @@
       title: Lifelist - eBird/Clements taxonomy
       subtitle: eBird/Clements taxonomy
 
-    basic:
+    list:
 
       columns:
         species: Species
@@ -56,6 +56,7 @@
         first: 'First encounter in %{year}:'
         first_winter: 'First encounter in winter %{season}:'
         last: 'Last encounter in %{year}:'
+        last_winter: 'Last encounter in winter %{season}:'
 
     menus:
       filter:

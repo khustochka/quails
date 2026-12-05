@@ -3,7 +3,7 @@
 -# species with a visible label and a bold date; from 768px up it takes its own
 -# column, and the label is left to screen readers.
 .lifer-place{class: "col-start-2 md:col-start-auto text-[0.9375rem] leading-snug"}
-  %span{class: "md:sr-only text-sm text-neutral-600"}= "#{t("lifelist.basic.columns.#{key}")}:"
+  %span{class: "md:sr-only text-sm text-neutral-600"}= "#{t("lifelist.list.columns.#{key}")}:"
   = post_link(tag.time(l(observation.observ_date, format: :long), datetime: observation.observ_date.iso8601, class: "font-bold md:font-normal"), observation.main_post, true)
   - if current_user.admin?
     %a.far.fa-file-alt.not-green{href: card_path(observation.card), title: "Card", "aria-label": "Card"}

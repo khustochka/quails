@@ -1,0 +1,23 @@
+-# frozen_string_literal: true
+-# The filter bar over the list, shared by the lifelist and its winter variant.
+-# The full view adds the last seen and encounter count columns.
+- winter = local_assigns.fetch(:winter, false)
+- full = full_lifelist?
+
+- content_for :translated do
+  = render "app2/shared/translated"
+
+- lifelist_cache do
+  .page-container.lifelist-page
+
+    = content_for :translated
+
+    = simple_page_header(page_header)
+
+    = render "lifelist/list/filters", winter: winter
+
+    - if @lifelist.blank?
+      %ul.lifelist-empty.p-0.m-0.text-gray-500
+        %li= t("lifelist.list.no_species")
+    - else
+      = render "lifelist/list/list", winter: winter, full: full

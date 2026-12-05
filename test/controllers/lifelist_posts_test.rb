@@ -18,7 +18,7 @@ class LifelistPostsTest < ActionController::TestCase
   test "show post link on default lifelist if post is associated" do
     @obs[1].post_core = create(:post).post_core
     @obs[1].save!
-    get :basic
+    get :show
     assert_response :success
     lifers = assigns(:lifelist)
     assert_equal 1, lifers.to_a.map(&:post).compact.size
@@ -28,7 +28,7 @@ class LifelistPostsTest < ActionController::TestCase
   test "do not show non-English post link in English locale when no English sibling exists" do
     @obs[1].post_core = create(:post).post_core
     @obs[1].save!
-    get :basic, params: { locale: :en }
+    get :show, params: { locale: :en }
     assert_response :success
     lifers = assigns(:lifelist)
     assert_nil lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
@@ -40,7 +40,7 @@ class LifelistPostsTest < ActionController::TestCase
     en_post = create(:post, post_core: core, lang: "en")
     @obs[1].post_core = core
     @obs[1].save!
-    get :basic, params: { locale: :en }
+    get :show, params: { locale: :en }
     assert_response :success
     lifers = assigns(:lifelist)
     assert_equal en_post, lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
@@ -50,7 +50,7 @@ class LifelistPostsTest < ActionController::TestCase
     ru_only = create(:post, lang: "ru")
     @obs[1].post_core = ru_only.post_core
     @obs[1].save!
-    get :basic, params: { locale: :uk }
+    get :show, params: { locale: :uk }
     assert_response :success
     lifers = assigns(:lifelist)
     assert_equal ru_only, lifers.to_a.find {|s| s.species.code == "hirrus"}.main_post
@@ -59,7 +59,7 @@ class LifelistPostsTest < ActionController::TestCase
   test "show post link on lifelist ordered by taxonomy if post is associated" do
     @obs[1].post_core = create(:post).post_core
     @obs[1].save!
-    get :basic, params: { sort: :taxonomy }
+    get :show, params: { sort: :taxonomy }
     assert_response :success
     lifers = assigns(:lifelist)
     assert_equal 1, lifers.to_a.map(&:post).compact.size
@@ -69,7 +69,7 @@ class LifelistPostsTest < ActionController::TestCase
   test "do not show post link if no post is associated" do
     @obs[3].post_core = create(:post).post_core
     @obs[3].save!
-    get :basic
+    get :show
     assert_response :success
     lifers = assigns(:lifelist)
     assert_nil lifers.to_a.find {|s| s.species.code == "jyntor"}.post
@@ -78,7 +78,7 @@ class LifelistPostsTest < ActionController::TestCase
   test "do not show hidden post link to common visitor" do
     @obs[1].post_core = create(:post, status: "PRIV").post_core
     @obs[1].save!
-    get :basic
+    get :show
     assert_response :success
     lifers = assigns(:lifelist)
     assert_empty lifers.to_a.map(&:post).compact
@@ -88,7 +88,7 @@ class LifelistPostsTest < ActionController::TestCase
     @obs[1].post_core = create(:post, status: "PRIV").post_core
     @obs[1].save!
     login_as_admin
-    get :basic
+    get :show
     assert_response :success
     lifers = assigns(:lifelist)
     assert_equal 1, lifers.to_a.map(&:post).compact.size

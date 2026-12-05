@@ -34,23 +34,22 @@ class RoutingTest < ActionDispatch::IntegrationTest
   end
 
   test "route lists correctly" do
-    assert_routing "/lifelist/overview", { controller: "lifelist", action: "index" }
+    assert_routing "/lifelist/overview", { controller: "lifelist", action: "overview" }
   end
 
   test "route lifelist correctly" do
-    assert_routing "/lifelist", { controller: "lifelist", action: "basic" }
-    assert_routing "/lifelist/advanced", { controller: "lifelist", action: "advanced" }
-    assert_routing "/lifelist/2008", { controller: "lifelist", action: "basic", year: "2008" }
-    assert_routing "/lifelist/kyiv/2010", { controller: "lifelist", action: "basic", year: "2010", locus: "kyiv" }
-    assert_routing "/lifelist/kherson_obl", { controller: "lifelist", action: "basic", locus: "kherson_obl" }
+    assert_routing "/lifelist", { controller: "lifelist", action: "show" }
+    assert_routing "/lifelist/2008", { controller: "lifelist", action: "show", year: "2008" }
+    assert_routing "/lifelist/kyiv/2010", { controller: "lifelist", action: "show", year: "2010", locus: "kyiv" }
+    assert_routing "/lifelist/kherson_obl", { controller: "lifelist", action: "show", locus: "kherson_obl" }
     # Digit-leading slugs are valid loci and must not be mistaken for years.
-    assert_routing "/lifelist/5mr", { controller: "lifelist", action: "basic", locus: "5mr" }
-    assert_routing "/lifelist/5mr/2010", { controller: "lifelist", action: "basic", locus: "5mr", year: "2010" }
+    assert_routing "/lifelist/5mr", { controller: "lifelist", action: "show", locus: "5mr" }
+    assert_routing "/lifelist/5mr/2010", { controller: "lifelist", action: "show", locus: "5mr", year: "2010" }
     # The sort is a query param, not a path segment.
-    assert_generates "/lifelist", { controller: "lifelist", action: "basic", sort: "taxonomy" },
+    assert_generates "/lifelist", { controller: "lifelist", action: "show", sort: "taxonomy" },
       {}, { sort: "taxonomy" }
     assert_generates "/lifelist/kyiv/2010",
-      { controller: "lifelist", action: "basic", sort: "taxonomy", year: "2010", locus: "kyiv" },
+      { controller: "lifelist", action: "show", sort: "taxonomy", year: "2010", locus: "kyiv" },
       {}, { sort: "taxonomy" }
   end
 
@@ -124,11 +123,11 @@ class RoutingTest < ActionDispatch::IntegrationTest
   end
 
   test "English lifelists routing" do
-    assert_routing "/en/lifelist/overview", { controller: "lifelist", action: "index", locale: "en" }
-    assert_routing "/en/lifelist", { controller: "lifelist", action: "basic", locale: "en" }
-    assert_routing "/en/lifelist/2009", { controller: "lifelist", action: "basic", locale: "en", year: "2009" }
-    assert_routing "/en/lifelist/usa", { controller: "lifelist", action: "basic", locale: "en", locus: "usa" }
-    assert_routing "/en/lifelist/usa/2011", { controller: "lifelist", action: "basic", locale: "en", locus: "usa", year: "2011" }
+    assert_routing "/en/lifelist/overview", { controller: "lifelist", action: "overview", locale: "en" }
+    assert_routing "/en/lifelist", { controller: "lifelist", action: "show", locale: "en" }
+    assert_routing "/en/lifelist/2009", { controller: "lifelist", action: "show", locale: "en", year: "2009" }
+    assert_routing "/en/lifelist/usa", { controller: "lifelist", action: "show", locale: "en", locus: "usa" }
+    assert_routing "/en/lifelist/usa/2011", { controller: "lifelist", action: "show", locale: "en", locus: "usa", year: "2011" }
   end
 
   test "English my stats routing" do

@@ -15,7 +15,7 @@
         %span.tag.region 5MR
 
   - content_for :add_shortcuts do
-    %li= link_to "Lifelist", advanced_list_path(locus: @locus.slug), target: :_blank, rel: :noopener
+    %li= link_to "Lifelist", list_path(locus: @locus.slug, full: true), target: :_blank, rel: :noopener
   = render "admin/shortcuts" if current_user.admin?
 
   - if notice
