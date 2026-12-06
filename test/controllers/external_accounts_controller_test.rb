@@ -16,7 +16,7 @@ class ExternalAccountsControllerTest < ActionController::TestCase
     assert_response :success
     assert_select ".admin-shortcuts a[href='/settings']"
     assert_select "form[action='/settings/accounts/flickr'] input[name='external_account[access_token]'][type=password][data-1p-ignore]"
-    assert_select "form[action='/settings/accounts/birdnik'] input[name='external_account[username]'][value='birder']"
+    assert_select "form[action='/settings/accounts/birdnik'] input[name='external_account[username]'][value='birder'][data-1p-ignore]"
     assert_select "form[action='/settings/accounts/birdnik'] input[name='external_account[password]'][placeholder='Saved']"
     assert_not_includes response.body, "secret-pass"
   end

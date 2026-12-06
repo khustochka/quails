@@ -35,7 +35,8 @@
                   "aria-label": "Clear saved #{account.service_name} #{label.downcase}",
                   data: { confirm: "Clear saved #{account.service_name} #{label.downcase}?" })
             - else
-              = text_field_tag("external_account[#{field}]", account[field], id: field_id, class: "string")
+              = text_field_tag("external_account[#{field}]", account[field], id: field_id, class: "string", autocomplete: "off",
+                data: { "1p-ignore": true })
         - if account.service == "flickr"
           %p= link_to "Reauthenticate", flickr_auth_path
         %div.buttons
