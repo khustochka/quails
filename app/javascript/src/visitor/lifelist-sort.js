@@ -1,7 +1,7 @@
-// Sorts the lifelist (or its winter variant) in place when a column header sort link
-// is clicked, and expands it to the full view when "More" is, instead of
-// reloading the page. Rows carry their sort and section keys as data
-// attributes, and the server renders the heading of every section any sort can
+// Sorts the lifelist (or its winter variant) in place when a column header sort
+// link is clicked, or expands it to the full view when the sort is by one of
+// its columns, instead of reloading the page. Rows carry their sort and section
+// keys as data attributes, and the server renders the heading of every section any sort can
 // produce in a script block (see lifelist/list/_heading_templates.html.haml).
 
 const COMPARATORS = {
@@ -87,11 +87,11 @@ function updateHeader(container, sort) {
   });
 }
 
-// Filter, language and "More" links carry the sort and the full view, so
-// they must follow them. `params` maps a query parameter to its new value, or
-// to null to drop it.
+// Filter and language links carry the sort and the full view, so they must
+// follow them. `params` maps a query parameter to its new value, or to null to
+// drop it.
 function updateLinks(params) {
-  document.querySelectorAll(".lifelist-filters a[href], .translated a[href], a[data-follows-sort]").forEach((link) => {
+  document.querySelectorAll(".lifelist-filters a[href], .translated a[href]").forEach((link) => {
     const url = new URL(link.href);
     for (const [name, value] of Object.entries(params)) {
       if (value) url.searchParams.set(name, value);
@@ -130,22 +130,10 @@ function plainClick(event) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
 }
 
-// The topmost row in view and its distance from the top of the viewport, so
-// that the same species can be kept in place when the rows are replaced.
-function scrollAnchor(container) {
-  const row = [...container.querySelectorAll(".lifelist-entries > li")]
-    .find((li) => li.getBoundingClientRect().bottom > 0);
-  return row && { taxon: row.dataset.taxon, top: row.getBoundingClientRect().top };
-}
-
-function restoreScroll(container, anchor) {
-  const row = anchor && container.querySelector(`.lifelist-entries > li[data-taxon="${anchor.taxon}"]`);
-  if (row) window.scrollBy(0, row.getBoundingClientRect().top - anchor.top);
-}
-
 // Replaces the list with the full view (last seen and encounter count
-// columns) fetched from the server. Anything but the expected fragment, such
-// as a proxy's challenge page served as a 200, falls back to plain navigation.
+// columns) fetched from the server, sorted as the link says. Anything but the
+// expected fragment, such as a proxy's challenge page served as a 200, falls
+// back to plain navigation.
 async function expand(container, link) {
   link.setAttribute("aria-busy", "true");
   try {
@@ -154,15 +142,15 @@ async function expand(container, link) {
     const fresh = new DOMParser().parseFromString(html, "text/html").querySelector("[data-lifelist-sortable].lifelist-full");
     if (!fresh) throw new Error("Unexpected lifelist fragment");
 
-    const anchor = scrollAnchor(container);
     container.className = fresh.className;
     container.replaceChildren(...fresh.childNodes);
-    restoreScroll(container, anchor);
-    // The activated link is gone; move focus to the first added column.
-    container.querySelector('a[data-sort-value="last"]')?.focus({ preventScroll: true });
-    announce("expanded");
+    // The activated link is gone; move focus to its counterpart.
+    const sort = link.dataset.sortValue;
+    const counterpart = container.querySelector(`a[data-sort-value="${sort}"]`);
+    counterpart?.focus({ preventScroll: true });
+    announce("sorted", counterpart?.querySelector(".sort-label").textContent);
 
-    updateLinks({ full: "true" });
+    updateLinks({ full: "true", sort });
     window.history.pushState({ lifelistFull: true }, "", link.href);
   } catch {
     window.location.href = link.href;
@@ -176,10 +164,10 @@ document.addEventListener("DOMContentLoaded", () => {
   container.addEventListener("click", (event) => {
     if (!plainClick(event)) return;
 
-    const more = event.target.closest("a[data-lifelist-expand]");
-    if (more) {
+    const expander = event.target.closest("a[data-lifelist-expand]");
+    if (expander) {
       event.preventDefault();
-      if (!more.hasAttribute("aria-busy")) expand(container, more);
+      if (!expander.hasAttribute("aria-busy")) expand(container, expander);
       return;
     }
 

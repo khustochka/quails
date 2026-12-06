@@ -33,12 +33,9 @@
         first_seen: First seen
         last_seen: Last seen
         obs_count: Encounters
-        more: More
-        more_hint: '(last seen and number of encounters)'
 
       status:
         sorted: 'Sorted by %{column}'
-        expanded: 'Added last seen and number of encounters'
 
       filter:
         places: 'Countries:'

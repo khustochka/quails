@@ -25,36 +25,50 @@
   list-style: none;
 }
 
+// Pill shapes and colours, shared by the filter options and the sort links.
+@mixin lifelist-pill {
+  padding: 0.1875rem 0.6875rem;
+  border-radius: 9999px;
+  line-height: 1.4;
+}
+
+@mixin lifelist-pill-off {
+  color: var(--color-green-link);
+  background-color: var(--color-bg-beige);
+  border: 1px solid transparent;
+
+  &:hover {
+    color: var(--color-green-link);
+    background-color: #ececdf;
+  }
+}
+
+@mixin lifelist-pill-on {
+  font-weight: 600;
+  color: #2f6647;
+  background-color: #dde8e0;
+  border: 1px solid #dde8e0;
+}
+
 // Filter option pills. `link_to_or_span` renders an `a` for an inactive value
 // and a `span` for the active one, neither of which can carry a class, so they
 // are styled from the list.
 .filter-options {
   a,
   span {
+    @include lifelist-pill;
+
     display: inline-block;
-    padding: 0.1875rem 0.6875rem;
-    border-radius: 9999px;
-    line-height: 1.4;
     font-variant-numeric: tabular-nums;
   }
 
   a {
-    color: var(--color-green-link);
-    background-color: var(--color-bg-beige);
-    border: 1px solid transparent;
-
-    &:hover {
-      color: var(--color-green-link);
-      background-color: #ececdf;
-    }
+    @include lifelist-pill-off;
   }
 
   // The active value renders as a plain span instead of a link.
   span {
-    font-weight: 600;
-    color: #2f6647;
-    background-color: #dde8e0;
-    border: 1px solid #dde8e0;
+    @include lifelist-pill-on;
   }
 
   // Boolean filters are independent on/off switches, unlike the facet rows
@@ -177,48 +191,41 @@
   }
 }
 
-// Sort and "More" links in the column labels. The bullet rule on bare `ul` in
-// app2/global.css beats utilities, so it is cleared here. The link's global
-// underline moves from the `a` to its label, leaving the arrow inside the
-// link plain.
+// Sort pills in the column labels. The bullet rule on bare `ul` in
+// app2/global.css beats utilities, so it is cleared here.
 .lifelist-columns {
   ul {
     list-style: none;
   }
 
   .sort-by-label {
-    font-weight: normal;
     margin-right: 0.25rem;
   }
 
-  a.sort-link,
-  a.sort-link:hover {
-    border-bottom: none;
-  }
+  a.sort-link {
+    @include lifelist-pill;
+    @include lifelist-pill-off;
 
-  .sort-link .sort-label {
-    border-bottom: 1px solid var(--color-green-link-border);
-  }
-
-  .sort-link:hover .sort-label {
-    border-bottom-color: var(--color-green-link-border-hover);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
   }
 
   // The current sort stays a link, so that the script can switch to it and
   // back without rebuilding the header.
-  a.sort-current {
-    color: #222;
+  a.sort-current,
+  a.sort-current:hover {
+    @include lifelist-pill-on;
+
     cursor: default;
   }
 
-  a.sort-current .sort-label,
-  a.sort-current:hover .sort-label {
-    border-bottom: 2px solid #2f6647;
+  .sort-icon {
+    color: #999;
   }
 
-  .sort-icon {
-    margin-left: 0.3em;
-    color: #999;
+  .sort-current .sort-icon {
+    color: inherit;
   }
 }
 

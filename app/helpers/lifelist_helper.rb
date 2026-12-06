@@ -64,21 +64,21 @@ module LifelistHelper
     boolean_filters.keys.map { |name| " – #{t("lifelist.list.filter.#{name}")}" }.join
   end
 
-  # A column header sort link, with an arrow inside the link: a double arrow
-  # while the column is available to sort by, a down caret on the current
-  # sort. Only the label carries the link styling; the arrow stays uncoloured
-  # and not underlined. `data-sort-value` lets `lifelist-sort.js` take over the
-  # click and sort in place.
-  def lifelist_sort_link(label, value)
+  # A column header sort pill with an arrow inside: a double arrow while the
+  # column is available to sort by, a down caret on the current sort.
+  # `data-sort-value` lets `lifelist-sort.js` take over the click and sort in
+  # place, or with `expand` (a full view column on the basic list) expand it.
+  def lifelist_sort_link(label, value, expand: false)
     current = params[:sort].presence == value.presence&.to_s
     content = safe_join([
       tag.span(label, class: "sort-label"),
       tag.span(class: ["sort-icon", "fas", current ? "fa-caret-down" : "fa-sort"], "aria-hidden": true),
     ])
-    link_to(content, amended_params(sort: value),
+    url_params = expand ? { sort: value, full: "true" } : { sort: value }
+    link_to(content, amended_params(url_params),
       class: ["sort-link", ("sort-current" if current)],
       "aria-current": (true if current),
-      data: { sort_value: value.to_s })
+      data: { sort_value: value.to_s, lifelist_expand: (true if expand) })
   end
 
   # Sort and section keys for `lifelist-sort.js`. Date keys sort as strings in

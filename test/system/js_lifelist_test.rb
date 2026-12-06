@@ -46,28 +46,45 @@ class JSLifelistTest < ApplicationSystemTestCase
     assert_sorts_in_place(:lifelist_path, ["taxonomy", "last", "count", nil], full: true)
   end
 
-  test "More expands the list in place, keeping the filters and the sort" do
-    visit lifelist_path(sort: :taxonomy)
+  test "a full view sort expands the list sorted in place, keeping the filters" do
+    visit list_path(year: 2010, sort: :last)
+    expected = rendered_list
+
+    visit list_path(year: 2010)
     page.execute_script("window.notReloaded = true")
 
-    find("a[data-lifelist-expand]").click
-    assert_selector ".lifelist-full .lifer-count", count: 4
-    assert_selector "a[data-sort-value='last']:focus"
-    assert_selector "[data-lifelist-status]", text: I18n.t("lifelist.list.status.expanded", locale: :uk), visible: :all
-    assert_current_path lifelist_path(sort: :taxonomy, full: true)
+    find("a[data-lifelist-expand][data-sort-value='last']").click
+    assert_selector ".lifelist-full a.sort-current[data-sort-value='last']:focus"
+    assert_current_path list_path(year: 2010, sort: :last, full: true)
+    assert_equal expected, rendered_list
     assert_no_selector "a[data-lifelist-expand]"
-    assert_selector ".lifelist-filters a[href='#{list_path(year: 2010, sort: :taxonomy, full: true)}']"
+    assert_selector ".lifelist-filters a[href='#{lifelist_path(sort: :last, full: true)}']"
+    assert_selector "[data-lifelist-status]", text: I18n.t("lifelist.list.status.sorted", locale: :uk).sub("%{column}", I18n.t("lifelist.list.columns.last_seen", locale: :uk)), visible: :all
 
     find("a[data-sort-value='count']").click
     assert_selector "a.sort-current[data-sort-value='count']"
-    assert_selector "[data-lifelist-status]", text: I18n.t("lifelist.list.status.sorted", locale: :uk).sub("%{column}", I18n.t("lifelist.list.columns.obs_count", locale: :uk)), visible: :all
-    assert_current_path lifelist_path(sort: :count, full: true)
+    assert_current_path list_path(year: 2010, sort: :count, full: true)
     assert page.evaluate_script("window.notReloaded")
+  end
+
+  test "expanding keeps the column labels in place" do
+    size = page.current_window.size
+    page.current_window.resize_to(390, 500)
+    visit lifelist_path
+    header_top = "document.querySelector('.lifelist-columns').getBoundingClientRect().top"
+    page.execute_script("document.querySelector('.lifelist-columns').scrollIntoView()")
+    before = page.evaluate_script(header_top)
+
+    find("a[data-lifelist-expand][data-sort-value='last']").click
+    assert_selector ".lifelist-full"
+    assert_in_delta before, page.evaluate_script(header_top), 1
+  ensure
+    page.current_window.resize_to(*size) if size
   end
 
   test "back from the full view restores the basic list" do
     visit lifelist_path
-    find("a[data-lifelist-expand]").click
+    find("a[data-lifelist-expand][data-sort-value='count']").click
     assert_selector ".lifelist-full"
 
     page.go_back

@@ -35,12 +35,9 @@
         first_seen: Первая встреча
         last_seen: Последняя встреча
         obs_count: Встреч
-        more: Больше
-        more_hint: '(последняя встреча и число встреч)'
 
       status:
         sorted: 'Отсортировано: %{column}'
-        expanded: 'Добавлены последняя встреча и число встреч'
 
       filter:
         places: 'Страны:'

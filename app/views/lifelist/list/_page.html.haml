@@ -19,6 +19,6 @@
       %ul.lifelist-empty.p-0.m-0.text-gray-500
         %li= t("lifelist.list.no_species")
     - else
-      -# Announces in-place sorting and expansion (see `lifelist-sort.js`).
-      %p.sr-only{"aria-live": "polite", data: {lifelist_status: true, sorted: t("lifelist.list.status.sorted"), expanded: t("lifelist.list.status.expanded")}}
+      -# Announces in-place sorting (see `lifelist-sort.js`).
+      %p.sr-only{"aria-live": "polite", data: {lifelist_status: true, sorted: t("lifelist.list.status.sorted")}}
       = render "lifelist/list/list", winter: winter

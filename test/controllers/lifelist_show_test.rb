@@ -203,7 +203,6 @@ class LifelistShowTest < ActionController::TestCase
       assert_kind_of Lifelist::FirstSeen, assigns(:lifelist)
       assert_select ".lifelist-full", false
       assert_select ".lifelist-columns li", text: "First seen"
-      assert_select ".lifelist-columns li", text: "Last seen", count: 0
       entries = css_select(".lifelist-entries > li").size
       assert_select ".lifelist-entries .lifer-place", entries
       assert_select ".lifelist-entries .lifer-count", false
@@ -220,12 +219,10 @@ class LifelistShowTest < ActionController::TestCase
     assert_select "script[type='text/html'][data-heading='first:2010']", text: /First encounter in 2010/
   end
 
-  test "More link and the in-place status are described for screen readers" do
+  test "in-place sorting is announced to screen readers" do
     get :show, params: { locale: "en" }
-    assert_select "a[data-lifelist-expand] .sr-only", text: "(last seen and number of encounters)"
     assert_select "p.sr-only[aria-live=polite][data-lifelist-status]" do |status|
       assert_equal "Sorted by %{column}", status.first["data-sorted"]
-      assert_equal "Added last seen and number of encounters", status.first["data-expanded"]
     end
   end
 
@@ -244,16 +241,18 @@ class LifelistShowTest < ActionController::TestCase
     assert_select ".lifelist-columns" do
       assert_select ".sort-current", "First seen"
       assert_select ".sort-current .fa-caret-down"
-      assert_select "a.sort-link .fa-sort", 1
+      assert_select "a.sort-link:not([data-lifelist-expand]) .fa-sort", 1
       assert_select "a[href=?]", list_path(month: 6, year: 2010, sort: :taxonomy), text: "Taxonomy"
     end
     assert_select ".lifelist-filters a[href*='sort=']", false
   end
 
-  test "More link opens the full view and keeps the filters and the sort" do
-    get :show, params: { month: 6, year: 2010, sort: "taxonomy", exclude_heard_only: "true", locale: "en" }
-    assert_select ".lifelist-columns a[data-lifelist-expand][href=?]",
-      list_path(month: 6, year: 2010, sort: :taxonomy, exclude_heard_only: true, full: true), text: /\AMore\b/
+  test "full view sort pills on the basic list open the full view sorted" do
+    get :show, params: { year: 2010, exclude_heard_only: "true", locale: "en" }
+    assert_select ".lifelist-columns a[data-lifelist-expand][data-sort-value=last][href=?]",
+      list_path(year: 2010, sort: :last, exclude_heard_only: true, full: true), text: "Last seen"
+    assert_select ".lifelist-columns a[data-lifelist-expand][data-sort-value=count][href=?]",
+      list_path(year: 2010, sort: :count, exclude_heard_only: true, full: true), text: "Encounters"
   end
 
   test "empty month list is a soft 404" do
