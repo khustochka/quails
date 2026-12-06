@@ -4,14 +4,19 @@ require "test_helper"
 
 class BirdnikClientTest < ActiveSupport::TestCase
   CALLBACK = "http://quails.test/api/external_checklists"
+  CREDENTIALS = { username: "birder", password: "pass" }.freeze
+
+  setup do
+    save_birdnik_credentials
+  end
 
   def client
     Birdnik::Client.new(base_url: "http://birdnik.test/", token: "secret")
   end
 
-  test "requests preload with callback url and bearer token" do
+  test "requests preload with credentials, callback url and bearer token" do
     stub = stub_request(:post, "http://birdnik.test/preloads")
-      .with(body: { callback_url: CALLBACK }.to_json, headers: { "Authorization" => "Bearer secret", "Content-Type" => "application/json" })
+      .with(body: { credentials: CREDENTIALS, callback_url: CALLBACK }.to_json, headers: { "Authorization" => "Bearer secret", "Content-Type" => "application/json" })
       .to_return(status: 202)
 
     client.request_preload(callback_url: CALLBACK)
@@ -21,7 +26,7 @@ class BirdnikClientTest < ActiveSupport::TestCase
 
   test "requests fetch of checklists" do
     stub = stub_request(:post, "http://birdnik.test/fetches")
-      .with(body: { external_ids: %w(S1 S2), callback_url: CALLBACK }.to_json, headers: { "Authorization" => "Bearer secret" })
+      .with(body: { credentials: CREDENTIALS, external_ids: %w(S1 S2), callback_url: CALLBACK }.to_json, headers: { "Authorization" => "Bearer secret" })
       .to_return(status: 202)
 
     client.request_fetch(external_ids: %w(S1 S2), callback_url: CALLBACK)
@@ -44,5 +49,12 @@ class BirdnikClientTest < ActiveSupport::TestCase
 
   test "raises when url is not configured" do
     assert_raises(Birdnik::Client::Error) { Birdnik::Client.new(base_url: nil) }
+  end
+
+  test "raises when credentials are not set" do
+    Settings.find_by!(key: "birdnik_user").update!(value: { "name" => "birder", "password" => "" })
+
+    error = assert_raises(Birdnik::Client::Error) { client }
+    assert_equal "Birdnik credentials are not set.", error.message
   end
 end

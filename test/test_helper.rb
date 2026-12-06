@@ -87,6 +87,10 @@ module ActiveSupport
       ENV.delete("QUAILS_DIRECT_VARIANT_URLS")
     end
 
+    def save_birdnik_credentials
+      Settings.create!(key: "birdnik_user", value: { "name" => "birder", "password" => "pass" })
+    end
+
     # current path that preserves arguments after ? and # (unlike current_path)
     def current_path_info
       current_url.sub(%r{.*?://}, "")[%r{[/\?\#].*}] || "/"

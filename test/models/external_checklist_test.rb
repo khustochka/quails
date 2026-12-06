@@ -168,6 +168,7 @@ class ExternalChecklistTest < ActiveSupport::TestCase
   def with_birdnik_url(url = "http://birdnik.test")
     original = ENV["BIRDNIK_API_URL"]
     ENV["BIRDNIK_API_URL"] = url
+    save_birdnik_credentials
     yield
   ensure
     ENV["BIRDNIK_API_URL"] = original

@@ -5,17 +5,20 @@ require "net/http"
 module Birdnik
   # HTTP client for Birdnik, the service that provides external checklists for importing.
   # Birdnik acknowledges requests immediately and pushes results to the given callback URL.
+  # Every request carries the Birdnik credentials (Birdnik User in settings).
   class Client
     class Error < StandardError
     end
 
     NETWORK_ERRORS = [SystemCallError, SocketError, IOError, Timeout::Error, OpenSSL::SSL::SSLError].freeze
 
-    def initialize(base_url: ENV["BIRDNIK_API_URL"], token: ENV["BIRDNIK_API_TOKEN"])
+    def initialize(base_url: ENV["BIRDNIK_API_URL"], token: ENV["BIRDNIK_API_TOKEN"], credentials: Settings.birdnik_user)
       raise Error, "BIRDNIK_API_URL is not set." if base_url.blank?
+      raise Error, "Birdnik credentials are not set." if credentials.name.blank? || credentials.password.blank?
 
       @base_url = base_url.chomp("/")
       @token = token
+      @credentials = { username: credentials.name, password: credentials.password }
     end
 
     # Asks Birdnik to push unsubmitted checklists to +callback_url+.
@@ -33,7 +36,7 @@ module Birdnik
     def post(path, body)
       uri = URI("#{@base_url}#{path}")
       request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json", "Authorization" => "Bearer #{@token}")
-      request.body = body.to_json
+      request.body = { credentials: @credentials, **body }.to_json
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 10) do |http|
         http.request(request)
       end

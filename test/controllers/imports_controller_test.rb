@@ -89,7 +89,7 @@ class ImportsControllerTest < ActionController::TestCase
     imported = create(:external_checklist, status: "imported")
 
     stub = stub_request(:post, "http://birdnik.test/fetches")
-      .with(body: { external_ids: [to_set.external_id], callback_url: import_api_external_checklists_url }.to_json)
+      .with(body: hash_including(external_ids: [to_set.external_id], callback_url: import_api_external_checklists_url))
       .to_return(status: 202)
 
     login_as_admin
@@ -146,6 +146,7 @@ class ImportsControllerTest < ActionController::TestCase
   def with_birdnik_url(url = "http://birdnik.test")
     original = ENV["BIRDNIK_API_URL"]
     ENV["BIRDNIK_API_URL"] = url
+    save_birdnik_credentials
     yield
   ensure
     ENV["BIRDNIK_API_URL"] = original
@@ -153,7 +154,7 @@ class ImportsControllerTest < ActionController::TestCase
 
   test "admin requests preload with API callback url" do
     stub = stub_request(:post, "http://birdnik.test/preloads")
-      .with(body: { callback_url: api_external_checklists_url }.to_json).to_return(status: 202)
+      .with(body: hash_including(callback_url: api_external_checklists_url)).to_return(status: 202)
 
     login_as_admin
     with_birdnik_url { post :preload, xhr: true }

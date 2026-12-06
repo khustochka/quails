@@ -6,6 +6,7 @@ class ExternalChecklistsPreloadJobTest < ActiveJob::TestCase
   setup do
     @original_url = ENV["BIRDNIK_API_URL"]
     ENV["BIRDNIK_API_URL"] = "http://birdnik.test"
+    save_birdnik_credentials
   end
 
   teardown do
@@ -16,7 +17,7 @@ class ExternalChecklistsPreloadJobTest < ActiveJob::TestCase
   test "requests preload with API callback url on the configured host" do
     ENV["BIRDNIK_CALLBACK_HOST"] = "https://quails.test"
     stub = stub_request(:post, "http://birdnik.test/preloads")
-      .with(body: { callback_url: "https://quails.test/api/external_checklists" }.to_json).to_return(status: 202)
+      .with(body: hash_including(callback_url: "https://quails.test/api/external_checklists")).to_return(status: 202)
 
     ExternalChecklistsPreloadJob.perform_now
 
