@@ -28,4 +28,12 @@ class SettingsControllerTest < ActionController::TestCase
     post :save, params: { s: { old_setting: "new value" } }
     assert_equal "new value", Settings.find_by(key: :old_setting).value
   end
+
+  test "settings page shows saved Birdnik credentials" do
+    login_as_admin
+    Settings.create(key: "birdnik_user", value: { "name" => "birder", "password" => "secret" })
+    get :index
+    assert_select "input[name='s[birdnik_user][name]'][value='birder']"
+    assert_select "input[name='s[birdnik_user][password]'][type=password]"
+  end
 end

@@ -42,6 +42,16 @@
     %label Password
     %input.string{name: 's[lj_user][password]', type: :password, value: Settings.lj_user.password}
 
+  %h2 Birdnik User
+
+  %div.input.string
+    %label User name
+    %input.string{name: "s[birdnik_user][name]", type: :text, value: Settings.birdnik_user.name}
+
+  %div.input.string
+    %label Password
+    %input.string{name: "s[birdnik_user][password]", type: :password, value: Settings.birdnik_user.password}
+
   %h2 Administration
 
   %div.input.checkbox
