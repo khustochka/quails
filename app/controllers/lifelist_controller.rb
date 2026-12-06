@@ -75,11 +75,6 @@ class LifelistController < ApplicationController
     render_lifelist(@lifelist.has_species? ? :ok : :not_found)
   end
 
-  def ebird
-    allow_params(:year, :locus, :sort)
-    @lifelist = Lifelist::EBird.new(sort: params[:sort])
-  end
-
   def stats
     @year_data = identified_observations.group("EXTRACT(year FROM observ_date)::integer")
       .order(Arel.sql("EXTRACT(year FROM observ_date)::integer"))

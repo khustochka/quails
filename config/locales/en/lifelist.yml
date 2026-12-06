@@ -22,10 +22,6 @@
       title: The Lists
       records_and_stats: Stats and achievements
 
-    ebird:
-      title: Lifelist - eBird/Clements taxonomy
-      subtitle: eBird/Clements taxonomy
-
     list:
 
       columns:
@@ -63,10 +59,3 @@
     menus:
       filter:
         months: 'Months:'
-
-      sort_option:
-        by_date: first seen
-        by_taxonomy: taxonomy
-
-      advanced: Advanced options
-      basic: My taxonomy

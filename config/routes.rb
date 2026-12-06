@@ -184,8 +184,6 @@ Rails.application.routes.draw do
 
     get "/lifelist/stats" => "lifelist#stats"
 
-    get "/lifelist/ebird" => "lifelist#ebird"
-
     get "/lifelist/chart" => "lifelist#chart"
 
     get "/lifelist" => "lifelist#show", as: :lifelist

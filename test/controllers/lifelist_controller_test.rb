@@ -146,16 +146,6 @@ class LifelistControllerTest < ActionController::TestCase
     assert_select "tfoot tr.total li.usa a[href=?] .count", list_path(locus: "usa"), text: "4"
   end
 
-  test "eBird Lifelist page" do
-    get :ebird
-    assert_response :success
-  end
-
-  test "eBird Lifelist links to the full view" do
-    get :ebird, params: { locale: "en" }
-    assert_select "a.advanced[href=?]", list_path(full: true, locale: "en")
-  end
-
   test "charts are rendered even with no observations" do
     login_as_admin
     get :chart

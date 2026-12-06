@@ -23,10 +23,6 @@
       see_also: Див. також
       records_and_stats: Рекорди і статистика
 
-    ebird:
-      title: Lifelist - систематика eBird/Clements
-      subtitle: Систематика eBird/Clements
-
 
     list:
 
@@ -66,10 +62,3 @@
     menus:
       filter:
         months: 'Місяці:'
-
-      sort_option:
-        by_date: за датою першої зустрічі
-        by_taxonomy: за класифікацією
-
-      advanced: Більше можливостей
-      basic: Моя систематика
