@@ -38,6 +38,6 @@
               = text_field_tag("external_account[#{field}]", account[field], id: field_id, class: "string", autocomplete: "off",
                 data: { "1p-ignore": true })
         - if account.service == "flickr"
-          %p= link_to "Reauthenticate", flickr_auth_path
+          %p= link_to(account[:access_token].present? ? "Reauthenticate" : "Authenticate", flickr_auth_path)
         %div.buttons
           = submit_tag("Save #{account.service_name}", class: "button")
