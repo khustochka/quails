@@ -103,7 +103,6 @@ gem "rexml"
 
 # Bundle some default gems to use newer versions.
 gem "psych"
-gem "ostruct"
 gem "base64"
 gem "shellwords"
 
