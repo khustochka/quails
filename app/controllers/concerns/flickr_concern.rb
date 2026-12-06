@@ -14,6 +14,6 @@ module FlickrConcern
   end
 
   def flickr_admin
-    @flickr_admin ||= Settings.flickr_admin
+    @flickr_admin ||= ExternalAccount.for(:flickr)
   end
 end

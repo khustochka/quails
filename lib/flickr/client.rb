@@ -62,9 +62,9 @@ module Flickr
     def self.new
       if FlickRaw.configured?
         client = FlickRaw::Flickr.new
-        admin = Settings.flickr_admin
-        client.access_token = admin.access_token
-        client.access_secret = admin.access_secret
+        admin = ExternalAccount.for(:flickr)
+        client.access_token = admin[:access_token]
+        client.access_secret = admin[:access_secret]
         Flickr.result(client)
       else
         Flickr.error("No Flickr API key or secret defined!")

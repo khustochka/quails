@@ -6,6 +6,11 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.
+  # Fixed Active Record encryption keys, unless provided via ENV. Not for production data.
+  config.active_record.encryption.primary_key ||= "development-primary-key"
+  config.active_record.encryption.deterministic_key ||= "development-deterministic-key"
+  config.active_record.encryption.key_derivation_salt ||= "development-key-derivation-salt"
+
   config.enable_reloading = true
 
   # Do not eager load code on boot.

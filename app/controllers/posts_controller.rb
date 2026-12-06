@@ -150,7 +150,8 @@ class PostsController < ApplicationController
   # POST
   def lj_post
     server = LiveJournal::Server.new("Livejournal", "https://www.livejournal.com")
-    user = LiveJournal::User.new(Settings.lj_user.name, Settings.lj_user.password, server)
+    lj_account = ExternalAccount.for(:livejournal)
+    user = LiveJournal::User.new(lj_account[:username], lj_account[:password], server)
 
     entry = LiveJournal::Entry.new
     entry.preformatted = true
@@ -191,7 +192,7 @@ class PostsController < ApplicationController
       if entry.itemid
         @post.lj_data.post_id = entry.itemid
         if entry.anum
-          @post.lj_data.url = "https://#{Settings.lj_user.name}.livejournal.com/#{entry.display_itemid}.html"
+          @post.lj_data.url = "https://#{lj_account[:username]}.livejournal.com/#{entry.display_itemid}.html"
         end
         @post.save!
       end

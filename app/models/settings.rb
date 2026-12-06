@@ -3,10 +3,8 @@
 class Settings < ApplicationRecord
   validates :key, uniqueness: true
 
-  STRUCT_KEYS = [:flickr_admin, :lj_user, :birdnik_user]
   BOOLEAN_KEYS = [:disable_comments, :disable_email, :new_year_mode]
   CUSTOM_KEYS = [:current_year]
-  SETTING_KEYS = STRUCT_KEYS + BOOLEAN_KEYS
 
   serialize :value, coder: YAML
 
@@ -15,9 +13,7 @@ class Settings < ApplicationRecord
   end
 
   def self.method_missing(method_name, *arguments, &block)
-    if STRUCT_KEYS.include?(method_name)
-      OpenStruct.new(find_by(key: method_name).try(:value) || {}) # rubocop:disable Style/OpenStructUse
-    elsif BOOLEAN_KEYS.include?(method_name)
+    if BOOLEAN_KEYS.include?(method_name)
       find_by(key: method_name).try(:value) == "1" || false
     else
       super
@@ -31,6 +27,6 @@ class Settings < ApplicationRecord
   end
 
   def self.respond_to_missing?(method_name, include_private = false)
-    SETTING_KEYS.include?(method_name) || super
+    BOOLEAN_KEYS.include?(method_name) || super
   end
 end

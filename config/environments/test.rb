@@ -11,6 +11,11 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # While tests run files are not watched, reloading is not necessary.
+  # Fixed Active Record encryption keys, unless provided via ENV. Not for production data.
+  config.active_record.encryption.primary_key ||= "test-primary-key"
+  config.active_record.encryption.deterministic_key ||= "test-deterministic-key"
+  config.active_record.encryption.key_derivation_salt ||= "test-key-derivation-salt"
+
   config.enable_reloading = false
 
   # Eager loading loads your entire application. When running a single test locally,

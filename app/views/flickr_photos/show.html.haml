@@ -55,7 +55,7 @@
         = hidden_field_tag("flickr_id", nil, data: {flickr_id: true})
     %td.flickr_search{data: {flickr_photo_search: true}}
       - if _FlickrClient.valid?
-        %input.string.short#user_id{name: 'user_id', type: 'hidden', value: flickr_admin.user_id}
+        %input.string.short#user_id{name: 'user_id', type: 'hidden', value: flickr_admin[:user_id]}
         %div.input.string
           %label.string Text:
           %input.string#text{name: 'text', type: 'text', value: @image.species.map(&:name_sci).join(' ')}

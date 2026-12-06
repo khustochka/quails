@@ -55,6 +55,12 @@ module Quails
 
     # Set Time.zone default to the specified zone and make Active Record auto-convert to this zone.
     # Run "rake -D time" for a list of tasks for finding time zone names. Default is UTC.
+    # Active Record encryption keys (generate with `bin/rails db:encryption:init`).
+    # Development and test fall back to fixed keys, see config/environments.
+    config.active_record.encryption.primary_key = ENV["AR_ENCRYPTION_PRIMARY_KEY"]
+    config.active_record.encryption.deterministic_key = ENV["AR_ENCRYPTION_DETERMINISTIC_KEY"]
+    config.active_record.encryption.key_derivation_salt = ENV["AR_ENCRYPTION_KEY_DERIVATION_SALT"]
+
     config.time_zone = "Europe/Kyiv"
     # THIS APP SPECIFIC NOTE: if you ever have to change the time zone take into account that 'posts.facedate'
     # is not a timezone dependent timestamp but rather a carved in stone time and should be shown the same to everyone

@@ -65,7 +65,7 @@ class FlickrPhotosController < ApplicationController
   def unused
     used = Image.where.not(external_id: nil).pluck(:external_id)
     top = params[:top]&.to_i
-    search_params = DEFAULT_SEARCH_PARAMS.merge({ user_id: flickr_admin.user_id })
+    search_params = DEFAULT_SEARCH_PARAMS.merge({ user_id: flickr_admin[:user_id] })
     @flickr_result = _FlickrClient.search_and_filter_photos(search_params, top) do |collection|
       collection.reject { |x| used.include?(x.id) }
     end
@@ -81,7 +81,7 @@ class FlickrPhotosController < ApplicationController
   def bou_cc
     search_params = { license: "1,2,3,4,5,6", group_id: "615480@N22", extras: "owner_name,license" }
     @flickr_result = _FlickrClient.search_and_filter_photos(search_params) do |collection|
-      collection.reject { |x| x.owner == flickr_admin.user_id }
+      collection.reject { |x| x.owner == flickr_admin[:user_id] }
     end
   end
 

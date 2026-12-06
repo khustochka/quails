@@ -7,6 +7,7 @@
 
 - content_for :add_shortcuts do
   %li= link_to "Logbook settings", logbook_settings_path
+  %li= link_to "External accounts", external_accounts_path
 
 = render "admin/shortcuts"
 
@@ -14,44 +15,6 @@
   %p#notice= notice
 
 = form_tag(settings_save_path, method: :post, class: 'simple_form') do
-  %h2 Flickr Admin
-
-  %div
-    %div.input.string
-      %label User id
-      %input.string{name: 's[flickr_admin][user_id]', type: :text, value: Settings.flickr_admin.user_id}
-
-    %div.input
-      = link_to "Reauthenticate", flickr_auth_path
-
-  %div.input.string
-    %label Access token
-    %input.string.medium{name: 's[flickr_admin][access_token]', type: :text, value: Settings.flickr_admin.access_token}
-
-  %div.input.string
-    %label Access secret
-    %input.string{name: 's[flickr_admin][access_secret]', type: :text, value: Settings.flickr_admin.access_secret}
-
-  %h2 Livejournal User
-
-  %div.input.string
-    %label User name
-    %input.string{name: 's[lj_user][name]', type: :text, value: Settings.lj_user.name}
-
-  %div.input.string
-    %label Password
-    %input.string{name: 's[lj_user][password]', type: :password, value: Settings.lj_user.password}
-
-  %h2 Birdnik User
-
-  %div.input.string
-    %label User name
-    %input.string{name: "s[birdnik_user][name]", type: :text, value: Settings.birdnik_user.name}
-
-  %div.input.string
-    %label Password
-    %input.string{name: "s[birdnik_user][password]", type: :password, value: Settings.birdnik_user.password}
-
   %h2 Administration
 
   %div.input.checkbox

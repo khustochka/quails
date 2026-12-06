@@ -5,20 +5,20 @@ require "net/http"
 module Birdnik
   # HTTP client for Birdnik, the service that provides external checklists for importing.
   # Birdnik acknowledges requests immediately and pushes results to the given callback URL.
-  # Every request carries the Birdnik credentials (Birdnik User in settings).
+  # Every request carries the Birdnik account credentials (ExternalAccount).
   class Client
     class Error < StandardError
     end
 
     NETWORK_ERRORS = [SystemCallError, SocketError, IOError, Timeout::Error, OpenSSL::SSL::SSLError].freeze
 
-    def initialize(base_url: ENV["BIRDNIK_API_URL"], token: ENV["BIRDNIK_API_TOKEN"], credentials: Settings.birdnik_user)
+    def initialize(base_url: ENV["BIRDNIK_API_URL"], token: ENV["BIRDNIK_API_TOKEN"], account: ExternalAccount.for(:birdnik))
       raise Error, "BIRDNIK_API_URL is not set." if base_url.blank?
-      raise Error, "Birdnik credentials are not set." if credentials.name.blank? || credentials.password.blank?
+      raise Error, "Birdnik credentials are not set." if account[:username].blank? || account[:password].blank?
 
       @base_url = base_url.chomp("/")
       @token = token
-      @credentials = { username: credentials.name, password: credentials.password }
+      @credentials = { username: account[:username], password: account[:password] }
     end
 
     # Asks Birdnik to push unsubmitted checklists to +callback_url+.

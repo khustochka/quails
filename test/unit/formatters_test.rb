@@ -99,7 +99,6 @@ class FormattersTest < ActionDispatch::IntegrationTest
   end
 
   test "LJ Post with link to another post in LJ" do
-    Settings.create(key: "lj_user", value: { name: "stonechat" })
     url = "https://stonechat.livejournal.com/1111.html"
     post1 = create(:post,
       post_core: create(:post_core, slug: "post_for_link"),

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_214331) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_002411) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -144,6 +144,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_214331) do
     t.index ["index_num"], name: "index_ebird_taxa_on_index_num"
     t.index ["parent_id"], name: "index_ebird_taxa_on_parent_id"
     t.index ["taxon_id"], name: "index_ebird_taxa_on_taxon_id"
+  end
+
+  create_table "external_accounts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "credentials"
+    t.string "service", null: false
+    t.datetime "updated_at", null: false
+    t.index ["service"], name: "index_external_accounts_on_service", unique: true
   end
 
   create_table "external_checklists", force: :cascade do |t|

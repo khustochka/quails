@@ -1,0 +1,42 @@
+-# frozen_string_literal: true
+- stylesheet "forms"
+- @page_title = "External accounts"
+
+%h1= page_header
+
+- content_for :add_shortcuts do
+  %li= link_to "All settings", settings_path
+
+= render "admin/shortcuts"
+
+- if notice
+  %p#notice= notice
+- if alert
+  %p.alert= alert
+
+%p Secrets are stored encrypted and never shown. Leave a secret field blank to keep its saved value.
+
+%ul.external-accounts
+  - @accounts.each do |account|
+    %li
+      %h2= account.service_name
+      = form_tag(external_account_path(account.service), method: :patch, class: "simple_form") do
+        - account.fields.each do |field|
+          - field_id = "#{account.service}_#{field}"
+          - label = field.to_s.humanize
+          %div.input.string
+            %label{for: field_id}= label
+            - if account.secret_field?(field)
+              - saved = account[field].present?
+              = password_field_tag("external_account[#{field}]", nil, id: field_id, class: "string", autocomplete: "off",
+                placeholder: (saved ? "Saved" : "Not set"), data: { "1p-ignore": true })
+              - if saved
+                = link_to("Clear", secret_external_account_path(account.service, field), method: :delete, class: "clear-secret not-green",
+                  "aria-label": "Clear saved #{account.service_name} #{label.downcase}",
+                  data: { confirm: "Clear saved #{account.service_name} #{label.downcase}?" })
+            - else
+              = text_field_tag("external_account[#{field}]", account[field], id: field_id, class: "string")
+        - if account.service == "flickr"
+          %p= link_to "Reauthenticate", flickr_auth_path
+        %div.buttons
+          = submit_tag("Save #{account.service_name}", class: "button")

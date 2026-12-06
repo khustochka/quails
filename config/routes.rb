@@ -296,6 +296,9 @@ Rails.application.routes.draw do
   post "/settings/save" => "settings#save"
 
   resource :logbook_settings, path: "/settings/logbook", only: [:show, :update]
+  resources :external_accounts, path: "/settings/accounts", param: :service, only: [:index, :update] do
+    delete "secrets/:field", action: :clear_secret, as: :secret, on: :member
+  end
   get "/logbook" => "logbook#index"
 
   scope "/media" do

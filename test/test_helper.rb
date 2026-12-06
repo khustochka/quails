@@ -88,7 +88,7 @@ module ActiveSupport
     end
 
     def save_birdnik_credentials
-      Settings.create!(key: "birdnik_user", value: { "name" => "birder", "password" => "pass" })
+      ExternalAccount.create!(service: "birdnik", credentials: { username: "birder", password: "pass" })
     end
 
     # current path that preserves arguments after ? and # (unlike current_path)
