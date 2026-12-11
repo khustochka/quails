@@ -88,15 +88,15 @@ module ActiveSupport
     end
 
     def save_birdnik_credentials
-      ExternalAccount.create!(service: "birdnik", credentials: { username: "birder", password: "pass" })
+      ExternalAccount.create!(service: "birdnik", username: "birder", credentials: { password: "pass" })
     end
 
     # Stores credentials encrypted with keys other than this environment's, as in a production dump.
     def save_undecryptable_credentials(service)
-      account = ExternalAccount.create!(service: service)
+      account = ExternalAccount.create!(service: service, username: "prod-user")
       other_keys = ActiveRecord::Encryption::DerivedSecretKeyProvider.new("other-primary-key")
       raw = ActiveRecord::Encryption.with_encryption_context(key_provider: other_keys) do
-        ActiveRecord::Encryption::Encryptor.new.encrypt({ username: "prod-user" }.to_json)
+        ActiveRecord::Encryption::Encryptor.new.encrypt({ password: "prod-pass" }.to_json)
       end
       ExternalAccount.connection.exec_update("UPDATE external_accounts SET credentials = $1 WHERE id = $2", "SQL", [raw, account.id])
       ExternalAccount.find(account.id)

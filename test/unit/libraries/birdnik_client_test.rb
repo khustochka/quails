@@ -52,7 +52,7 @@ class BirdnikClientTest < ActiveSupport::TestCase
   end
 
   test "raises when credentials are not set" do
-    ExternalAccount.for(:birdnik).update!(credentials: { username: "birder", password: "" })
+    ExternalAccount.for(:birdnik).update!(username: "birder", credentials: {})
 
     error = assert_raises(Birdnik::Client::Error) { client }
     assert_equal "Birdnik credentials are not set.", error.message

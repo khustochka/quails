@@ -41,7 +41,8 @@ class FlickrControllerTest < ActionController::TestCase
     end
 
     assert_redirected_to external_accounts_path
-    assert_equal({ "user_id" => "123@N04", "access_token" => "acc-token", "access_secret" => "acc-secret" },
-      ExternalAccount.for(:flickr).credentials)
+    account = ExternalAccount.for(:flickr)
+    assert_equal "123@N04", account[:user_id]
+    assert_equal({ "access_token" => "acc-token", "access_secret" => "acc-secret" }, account.credentials)
   end
 end

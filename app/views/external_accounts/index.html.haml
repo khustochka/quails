@@ -21,7 +21,7 @@
     %li
       %h2= account.service_name
       - if account.undecryptable?
-        %p.undecryptable Saved credentials cannot be decrypted with this environment's keys.
+        %p.undecryptable Saved secrets cannot be decrypted with this environment's keys. Saving will clear them.
       = form_tag(external_account_path(account.service), method: :patch, class: "simple_form") do
         - account.fields.each do |field|
           - field_id = "#{account.service}_#{field}"
