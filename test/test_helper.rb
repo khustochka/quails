@@ -91,6 +91,17 @@ module ActiveSupport
       ExternalAccount.create!(service: "birdnik", credentials: { username: "birder", password: "pass" })
     end
 
+    # Stores credentials encrypted with keys other than this environment's, as in a production dump.
+    def save_undecryptable_credentials(service)
+      account = ExternalAccount.create!(service: service)
+      other_keys = ActiveRecord::Encryption::DerivedSecretKeyProvider.new("other-primary-key")
+      raw = ActiveRecord::Encryption.with_encryption_context(key_provider: other_keys) do
+        ActiveRecord::Encryption::Encryptor.new.encrypt({ username: "prod-user" }.to_json)
+      end
+      ExternalAccount.connection.exec_update("UPDATE external_accounts SET credentials = $1 WHERE id = $2", "SQL", [raw, account.id])
+      ExternalAccount.find(account.id)
+    end
+
     # current path that preserves arguments after ? and # (unlike current_path)
     def current_path_info
       current_url.sub(%r{.*?://}, "")[%r{[/\?\#].*}] || "/"

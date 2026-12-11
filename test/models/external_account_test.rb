@@ -13,6 +13,34 @@ class ExternalAccountTest < ActiveSupport::TestCase
     assert_equal ["stonechat", "hunter2"], [account[:username], account[:password]]
   end
 
+  test "credentials encrypted with other keys read as empty" do
+    account = save_undecryptable_credentials("birdnik")
+
+    assert_predicate account, :undecryptable?
+    assert_empty(account.credentials)
+    assert_nil account[:username]
+  end
+
+  test "update_credentials replaces credentials encrypted with other keys" do
+    account = save_undecryptable_credentials("birdnik")
+
+    assert account.update_credentials(username: "birder", password: "pass")
+    assert_not_predicate account, :undecryptable?
+    account = ExternalAccount.find(account.id)
+    assert_equal({ "username" => "birder", "password" => "pass" }, account.credentials)
+  end
+
+  test "clear_secret replaces credentials encrypted with other keys" do
+    account = save_undecryptable_credentials("birdnik")
+    account.clear_secret(:password)
+
+    assert_empty(ExternalAccount.find(account.id).credentials)
+  end
+
+  test "readable credentials are not undecryptable" do
+    assert_not_predicate save_birdnik_credentials, :undecryptable?
+  end
+
   test "rejects unknown service" do
     assert_not ExternalAccount.new(service: "myspace").valid?
   end

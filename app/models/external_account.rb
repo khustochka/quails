@@ -2,6 +2,8 @@
 
 # Credentials for a third-party service, one record per service.
 # All fields of a service are kept together in +credentials+, an encrypted JSON hash.
+# Credentials encrypted with other keys (e.g. a production dump loaded locally) read as empty,
+# and assigning new ones replaces them.
 class ExternalAccount < ApplicationRecord
   SERVICES = {
     "flickr" => { name: "Flickr", fields: { user_id: :plain, access_token: :secret, access_secret: :secret } },
@@ -16,6 +18,27 @@ class ExternalAccount < ApplicationRecord
 
   def self.for(service)
     find_or_initialize_by(service: service.to_s)
+  end
+
+  def credentials
+    super
+  rescue ActiveRecord::Encryption::Errors::Decryption
+    @undecryptable = true
+    {}
+  end
+
+  def credentials=(value)
+    # Dirty tracking would decrypt the stored value to compare against it.
+    if undecryptable?
+      @attributes.write_from_database("credentials", nil)
+      @undecryptable = false
+    end
+    super
+  end
+
+  def undecryptable?
+    credentials
+    @undecryptable.present?
   end
 
   def [](field)
