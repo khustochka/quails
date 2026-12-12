@@ -44,6 +44,7 @@
 !/.gitignore
 !/.gitattributes
 !/.gitmodules
+!/.claude
 !/.github
 !/.haml-lint.yml
 !/.rubocop.yml

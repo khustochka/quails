@@ -184,7 +184,7 @@ Search::SpeciesSearch.new(query).find
 - Add and update tests for all new and changed code before committing.
 - Check for tests verifying the same functionality.
 - Keep documentation and comment concise. Don't explain what's obvious from the code (e.g. don't write 'Returns `true` if...'), and don't describe the change you made or how the code used to work.
-- Before committing, run and fix rubocop and the tests.
+- Before committing, run and fix rubocop and the tests. In Claude Code, hooks in `.claude/settings.json` do this (`rubocop -a` after each Ruby edit; rubocop and `test:all` before `git commit`, blocking on failure), so don't run the full suite separately before committing.
 - The linter for this project is `bundle exec rubocop`. Do not run haml-lint unless specifically instructed.
 - Avoid adding utility functions unrelated to a class or module's topic.
 - When designing frontend, always make it responsive (check on smaller screen sizes).
