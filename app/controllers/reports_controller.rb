@@ -322,11 +322,6 @@ class ReportsController < ApplicationController
       @data[yr] = dates.inject([]) do |memo, (dt, cnt)|
         memo << [[dt.month, dt.day], (memo.last.try(&:last) || 0) + cnt]
       end
-      last_day = [Date.new(yr, 12, 31), Time.zone.today].min
-      last_day2 = [last_day.month, last_day.day]
-      if @data[yr].any? && @data[yr].last.first != last_day2
-        @data[yr] << [last_day2, @data[yr].last.second]
-      end
     end
   end
 

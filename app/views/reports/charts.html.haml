@@ -7,4 +7,4 @@
 
 = render partial: 'filters/loci', locals: {loci_filter_label: 'Countries:'}
 
-%div#chartContainer{style: "height: 500px; width: 100%;", data: {series: @data.to_json}}
+%div{style: "height: 500px; width: 100%;", role: "img", "aria-label": "Species progress by year", data: {species_progress_chart: true, series: @data.to_json, today: Time.zone.today.iso8601}}
