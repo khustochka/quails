@@ -4,7 +4,7 @@
 -# and count pills make `lifelist-sort.js` expand it to the full view.
 - full = full_lifelist?
 - grid = "lg:grid lg:grid-cols-[3.75rem_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] lg:gap-x-6" if full
-.lifelist-columns{class: %w[py-2.5 mb-4 has-[+.lifelist-entries]:mb-0 border-y border-[#d4d4cc] text-sm text-[#555]]}
+.lifelist-columns{class: %w[py-2.5 border-y border-[#d4d4cc] text-sm text-[#555]]}
   %ul{class: ["flex flex-col items-start gap-1.5 p-0 m-0 md:flex-row md:flex-wrap md:items-center md:gap-2", grid]}
     %li{class: ["flex flex-col items-start gap-1.5 md:flex-row md:items-center md:gap-2", ("lg:col-span-2" if full)]}
       %span.sort-by-label= t("lifelist.list.filter.sort_by")
