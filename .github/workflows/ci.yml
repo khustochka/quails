@@ -42,6 +42,7 @@ jobs:
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
       DEPLOY_SCRIPTS_REPO: ${{ secrets.DEPLOY_SCRIPTS_REPO }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     needs:
       - build_image
     if: github.ref == 'refs/heads/main'

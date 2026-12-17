@@ -15,6 +15,9 @@ on:
         required: true
       DEPLOY_SCRIPTS_REPO:
         required: true
+      # age key that decrypts envs/<stage>/*.sops.env in the deploy scripts.
+      SOPS_AGE_KEY:
+        required: false
 
   workflow_dispatch:
     inputs:
@@ -68,6 +71,19 @@ jobs:
           cd deploy-scripts
           git sparse-checkout set --no-cone /quails
           git checkout
+      - name: Install sops
+        shell: bash
+        # Bump both together; take the hash from the release's checksums.txt.
+        env:
+          SOPS_VERSION: 3.13.3
+          SOPS_SHA256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo sops "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64"
+          echo "${SOPS_SHA256}  sops" | sha256sum -c -
+          sudo install -m 755 sops /usr/local/bin/sops
+          sops --version --disable-version-check
+
       - name: Docker meta (for image tag)
         if: ${{ inputs.image_tag == '' }}
         id: meta
@@ -90,4 +106,5 @@ jobs:
           DOCKER_HOST: ssh://${{ vars.DEPLOY_SSH_USER }}@${{ secrets.DEPLOY_SSH_HOST }}
           DOCKER_COMPOSE_PROGRESS: plain
           COMPOSE_PARALLEL_LIMIT: 1
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: cd deploy-scripts/quails && ./deploy ${{ inputs.deploy_env }}
