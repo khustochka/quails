@@ -82,5 +82,10 @@ module Quails
 
     # Name the app in structured (JSON) log output
     config.semantic_logger.application = "quails"
+
+    # No metric appender is configured, so don't record metrics. They also hook
+    # every ActionCable server and call `logger.observe_metrics`, which crashes
+    # boot with tidewave's server (plain ::Logger) in development.
+    config.rails_semantic_logger.metrics = false
   end
 end
