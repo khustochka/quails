@@ -74,7 +74,7 @@ gem "csv"
 # Monitoring
 gem "datadog", require: false
 gem "honeybadger", "~> 6.0"
-gem "rails_semantic_logger", "~> 5.4"
+gem "rails_semantic_logger", "~> 6.0"
 gem "rails-pg-extras"
 # gem "airbrake"
 

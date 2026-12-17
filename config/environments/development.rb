@@ -100,6 +100,10 @@ Rails.application.configure do
   config.rails_semantic_logger.processing = true
   config.rails_semantic_logger.rendered   = true
 
+  # Metrics hook every ActionCable server and call `logger.observe_metrics`, but
+  # tidewave's server uses a plain ::Logger, which crashes boot.
+  config.rails_semantic_logger.metrics = false
+
   # Raises error for missing translations.
   config.i18n.raise_on_missing_translations = true
 
