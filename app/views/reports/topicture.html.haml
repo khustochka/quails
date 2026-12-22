@@ -1,5 +1,5 @@
 -# frozen_string_literal: true
-- @page_title = 'Species to take pictures of'
+- @page_title = 'Species photography stats'
 
 %h1= reports_page_header
 
@@ -9,7 +9,7 @@
 
 %div
   %div.column_layout
-    %h2 No pictures at all
+    %h2 Never photographed
 
     %table.neat_table
       %th &nbsp;
@@ -23,12 +23,12 @@
           %td.align-right= sp.cnt
 
   %div.column_layout
-    %h2 Latest new species pictured
+    %h2 Recently photographed for the first time
 
     %table.neat_table
       %th &nbsp;
       %th Species
-      %th Add date
+      %th Date added
 
       - @new_pics.each_with_index do |sp, i|
         %tr
@@ -38,7 +38,7 @@
 
 %div
   %div.column_layout
-    %h2 Long time no photo
+    %h2 Not photographed for 3+ years
 
     %table.neat_table
       %th &nbsp;
@@ -53,13 +53,13 @@
 
 
   %div.column_layout
-    %h2 Latest pictured after > 2yrs
+    %h2 Photographed again after 2+ years
 
     %table.neat_table
       %th &nbsp;
       %th Species
-      %th Last photo
-      %th Photo again
+      %th Previous photo
+      %th New photo
 
       - @recent_2yrs.each_with_index do |el, i|
         %tr

@@ -11,21 +11,21 @@
     %li
       = link_to(flickr_photo_path(@image)) do
         - if @image.on_flickr?
-          Edit flickr data
+          Edit Flickr data
         - else
-          %b Link to flickr!
+          %b Link to Flickr!
 
 = render 'admin/shortcuts' if current_user.admin?
 
 %p
   - if @image.on_flickr?
     This image is
-    %b= link_to "linked to flickr photo", @photo.page_url
+    %b= link_to "linked to a Flickr photo", @photo.page_url
 
   - elsif @image.persisted?
-    This image is not linked to flickr photo.
+    This image is not linked to a Flickr photo.
 
-  = link_to('Edit flickr link', flickr_photo_path(@image)) if @image.persisted?
+  = link_to('Edit Flickr link', flickr_photo_path(@image)) if @image.persisted?
 
 - if flash[:alert]
   %div.errors= flash[:alert]

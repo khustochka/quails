@@ -10,7 +10,7 @@ class EmailTestJob < ApplicationJob
         from: ENV["COMMENT_EMAIL_SENDER"],
         to: ENV["ADMIN_NOTIFICATIONS_EMAIL"],
         subject: "Comment mailer test",
-        body: "This is a test of birdwatch.org.ua comment mailer."
+        body: "This is a test of the birdwatch.org.ua comment mailer."
       )
       .deliver
   end

@@ -19,7 +19,7 @@
         %b= link_to('Do not index!', {action: :update, post: {status: 'NIDX'}}, method: :put)
     - elsif @post.status == 'NIDX'
       %li
-        %b= link_to('Make back indexable', {action: :update, post: {status: 'OPEN'}}, method: :put)
+        %b= link_to('Make indexable again', {action: :update, post: {status: 'OPEN'}}, method: :put)
 
 - @page_title = @post.decorated.title
 

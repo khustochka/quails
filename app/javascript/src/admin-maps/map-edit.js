@@ -275,7 +275,7 @@ export function initMapEdit(mapEl) {
     if (card_kml) loadKML(card_kml);
 
     panelDiv.querySelector(".load_kml").addEventListener("click", function () {
-      loadKML(prompt("Enter KML url:"));
+      loadKML(prompt("Enter KML URL:"));
     });
 
     var cardKmlBtn = panelDiv.querySelector(".card_kml");

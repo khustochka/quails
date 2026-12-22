@@ -6,7 +6,7 @@
 
       ukraine:
         intro: >
-          This photographic guide only includes the species of which I have pictures.
-          For a comprehensive list see **"checklist of the birds of Ukraine":%{url}**.
-        not_common: Rare or Vagrant
+          This photographic guide includes only the species I have photographed.
+          For a comprehensive list, see **"checklist of the birds of Ukraine":%{url}**.
+        not_common: Rare or vagrant
         meta_description: Photographs of the birds of Ukraine

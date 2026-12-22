@@ -1,7 +1,7 @@
 -# frozen_string_literal: true
 %div.mail-inner-body
   %p
-    Someone replied to your comment to the post «#{link_to @comment.post.decorated.title, default_public_post_url(@comment.post)}»:
+    Someone replied to your comment on the post “#{link_to @comment.post.decorated.title, default_public_post_url(@comment.post)}”:
   %div.mail-top-comment-wrapper
     %div.mail-comment-panel
       %b= @comment.parent_comment.decorated.name
@@ -20,6 +20,6 @@
       %a{:href => default_public_post_url(@comment.post, anchor: "comment#{@comment.parent_comment.id}").to_s} reply
     to this comment.
 %div.mail-footer
-  Unsubscribe from receiving email notifications about replies to your comment:
+  To unsubscribe from email notifications about replies to your comment, follow this link:
   = succeed "." do
     %a{:href => unsubscribe_request_comments_url(token: @comment.parent_comment.unsubscribe_token).to_s, :rel => "unsubscribe"} UNSUBSCRIBE

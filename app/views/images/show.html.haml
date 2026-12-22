@@ -15,12 +15,12 @@
   %li
     = link_to flickr_photo_path(@image) do
       - if @image.on_flickr?
-        Edit flickr data
+        Edit Flickr data
       - else
-        %b Link to flickr!
+        %b Link to Flickr!
   - if @image.status == 'NOINDEX'
     %li
-      = link_to('Make back indexable', {action: :patch, image: {status: 'PUBLIC'}}, method: :post)
+      = link_to('Make indexable again', {action: :patch, image: {status: 'PUBLIC'}}, method: :post)
   - else
     %li
       %b= link_to('Do not index!', {action: :patch, image: {status: 'NOINDEX'}}, method: :post)

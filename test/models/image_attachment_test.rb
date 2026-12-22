@@ -8,14 +8,14 @@ class ImagesAssociationsTest < ActiveSupport::TestCase
   test "do not save unless either flickr id or blob present" do
     img = Image.new(slug: "testimg", observations: [FactoryBot.create(:observation)])
     assert_not img.valid?
-    assert_includes img.errors.full_messages, "should have image attached"
+    assert_includes img.errors.full_messages, "should have an image attached"
   end
 
   test "validate content type is image" do
     img = Image.new(slug: "testimg", observations: [FactoryBot.create(:observation)],
       stored_image: fixture_file_upload(Rails.public_path.join("robots.txt")))
     assert_not img.valid?
-    assert_includes img.errors.full_messages, "Stored image should have image content type"
+    assert_includes img.errors.full_messages, "Stored image should have an image content type"
   end
 
   test "validate blob uniqueness among images" do

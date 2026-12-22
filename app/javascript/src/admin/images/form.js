@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (newSlug &&
       (!currentSlug ||
-        (currentSlug !== newSlug) && confirm("Do you want to replace slug with '" + newSlug + "'?")))
+        (currentSlug !== newSlug) && confirm("Do you want to replace the slug with '" + newSlug + "'?")))
       slugInput.value = newSlug;
   }
 
@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
           .then(function (data) { startAnalyze(data); })
           .catch(function () {
             analyzing.style.display = "none";
-            alert("Analyzing error");
+            alert("Error analyzing the image");
           });
       }, 1000);
     }

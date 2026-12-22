@@ -57,7 +57,7 @@ class ObservationsController < ApplicationController
     card = observations.first.card.dup
     card.observations << observations
     card.save!
-    redirect_to edit_card_path(card), notice: "New card is extracted and saved. Edit if necessary."
+    redirect_to edit_card_path(card), notice: "New card extracted and saved. Edit it if necessary."
   end
 
   def move

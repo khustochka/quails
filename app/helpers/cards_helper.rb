@@ -27,11 +27,11 @@ module CardsHelper
     }
     last_date = Card.maximum(:observ_date)
     if last_date
-      prelim[last_date + 1] = ["Last unreported"]
+      prelim[last_date + 1] = ["Next unreported day"]
     end
     if card.persisted?
       prelim[card.observ_date] = ["Same day as this card"]
-      prelim[card.observ_date + 1] = ["Next day to this card"]
+      prelim[card.observ_date + 1] = ["Day after this card"]
     end
     prelim
   end

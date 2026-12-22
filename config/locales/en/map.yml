@@ -3,7 +3,7 @@
     show:
       title: Map
 
-      world: The World
+      world: World
       ukraine: Ukraine
       usa: USA
       europe: Europe
@@ -16,5 +16,5 @@
       legend_title: Checklists
       legend_fewer: Fewer
       legend_more: More
-      summary: "%{species} species over %{cards} checklists"
+      summary: "%{species} species across %{cards} checklists"
       lifelist: Lifelist

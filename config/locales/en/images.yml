@@ -43,7 +43,7 @@
     index:
       window_title: Bird videos
       title: Videos
-    watch_on_youtube: Watch this video on Youtube
+    watch_on_youtube: Watch this video on YouTube
     iframe_title: "Video: %{title}"
 
     taken_clause: Video '%{title}' recorded

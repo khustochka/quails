@@ -5,9 +5,9 @@
 
 %p
   - if @exclude_low_num
-    = link_to "Include low number species", exclude_low_num: nil
+    = link_to "Include species with few observations", exclude_low_num: nil
   - else
-    = link_to "Exclude low number species", exclude_low_num: true
+    = link_to "Exclude species with few observations", exclude_low_num: true
 
 %table.neat_table
   %tr

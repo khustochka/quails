@@ -16,7 +16,7 @@ class CardsHelperTest < ActionView::TestCase
 
     result = suggested_dates(Card.new)
 
-    assert_equal ["Last unreported"], result[Date.new(2011, 6, 19)]
+    assert_equal ["Next unreported day"], result[Date.new(2011, 6, 19)]
   end
 
   test "suggested dates for a new card do not mention that card" do
@@ -25,7 +25,7 @@ class CardsHelperTest < ActionView::TestCase
     result = suggested_dates(Card.new)
 
     assert_not_includes result.values.flatten, "Same day as this card"
-    assert_not_includes result.values.flatten, "Next day to this card"
+    assert_not_includes result.values.flatten, "Day after this card"
   end
 
   test "suggested dates for an existing card offer its own day and the next" do
@@ -34,7 +34,7 @@ class CardsHelperTest < ActionView::TestCase
     result = suggested_dates(card)
 
     assert_equal ["Same day as this card"], result[Date.new(2010, 6, 18)]
-    assert_equal ["Next day to this card"], result[Date.new(2010, 6, 19)]
+    assert_equal ["Day after this card"], result[Date.new(2010, 6, 19)]
   end
 
   test "fast loci are indexed by slug" do

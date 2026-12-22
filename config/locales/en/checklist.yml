@@ -10,8 +10,8 @@
     checklist:
 
       status:
-        old: Registered before 1950s
-        unsure: Reported but no photo, specimen or recoding.
+        old: Recorded before the 1950s
+        unsure: Reported, but no photo, specimen or recording
 
 #      table:
 #        name: Name

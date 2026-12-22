@@ -27,7 +27,7 @@ class UIObservationsTest < ActionDispatch::IntegrationTest
     login_as_admin
     visit observation_path(obs1)
     assert_difference("Card.count", 1) {
-      assert_difference("Observation.count", 0) { click_link("Extract to the new card") }
+      assert_difference("Observation.count", 0) { click_link("Extract to a new card") }
     }
 
     card.reload

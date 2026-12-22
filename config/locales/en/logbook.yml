@@ -8,5 +8,5 @@ en:
       life_world: "%{what}"
       life_area: "%{what} in %{area}"
       year_world: "%{what} for %{year}"
-      year_area: "%{what} for %{area} %{year}"
+      year_area: "%{what} for %{area} in %{year}"
     covered: ", new species in %{area}"

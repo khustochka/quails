@@ -18,14 +18,14 @@ class LogbookHelperTest < ActionView::TestCase
     assert_equal "New lifer (10)", label(type: :life)
     assert_equal "New species in Ukraine (10)", label(type: :life, locus: loci(:ukraine))
     assert_equal "New species for 2024 (10)", label(type: :year, year: 2024)
-    assert_equal "New species for Ukraine 2024 (10)", label(type: :year, locus: loci(:ukraine), year: 2024)
+    assert_equal "New species for Ukraine in 2024 (10)", label(type: :year, locus: loci(:ukraine), year: 2024)
   end
 
   test "multiple species labels" do
     assert_equal "Added 2 new lifers (10)", label(type: :life, count: 2)
     assert_equal "Added 2 new species in Ukraine (10)", label(type: :life, locus: loci(:ukraine), count: 2)
     assert_equal "Added 2 new species for 2024 (10)", label(type: :year, year: 2024, count: 2)
-    assert_equal "Added 2 new species for Ukraine 2024 (10)",
+    assert_equal "Added 2 new species for Ukraine in 2024 (10)",
       label(type: :year, locus: loci(:ukraine), year: 2024, count: 2)
   end
 

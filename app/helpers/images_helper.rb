@@ -2,8 +2,8 @@
 
 module ImagesHelper
   ON_FLICKR_IMG = {
-    true => ["https://s.yimg.com/pw/images/goodies/white-small-chiclet.png", "On flickr"],
-    false => ["https://s.yimg.com/pw/images/goodies/black-small-chiclet.png", "Not on flickr"],
+    true => ["https://s.yimg.com/pw/images/goodies/white-small-chiclet.png", "On Flickr"],
+    false => ["https://s.yimg.com/pw/images/goodies/black-small-chiclet.png", "Not on Flickr"],
   }
 
   def jpg_url(img)

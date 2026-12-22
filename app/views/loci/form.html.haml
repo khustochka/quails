@@ -28,7 +28,7 @@
               %small
                 %span.tag{class: ancestor.loc_type}= ancestor.loc_type
   %div
-    .less-important These fields are presentational, they should be modified separately from ancestry
+    .less-important These fields are for display only and should be modified separately from ancestry
     = form.input :cached_parent_id, collection: Locus.where.not(id: @locus).suggestion_order,
           input_html: {class: 'suggest-combo'}
     = form.input :cached_city_id, collection: Locus.where.not(id: @locus).suggestion_order,

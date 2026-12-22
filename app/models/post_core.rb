@@ -27,6 +27,6 @@ class PostCore < ApplicationRecord
     return if cover_image_slug.to_s.match?(%r{\Ahttps?://})
     return if Image.find_by(slug: cover_image_slug)
 
-    errors.add(:cover_image_slug, "should be image slug or external URL.")
+    errors.add(:cover_image_slug, "should be an image slug or an external URL")
   end
 end

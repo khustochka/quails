@@ -167,11 +167,11 @@ class PostsController < ApplicationController
           entry.itemid = @post.lj_data.post_id
           LiveJournal::Request::EditEvent.new(user, entry)
         else
-          flash.alert = "This entry is on Dreamwidth, cannot edit via LiveJournal."
+          flash.alert = "This entry is on Dreamwidth and cannot be edited via LiveJournal."
           nil
         end
       else
-        flash.alert = "Editing LJ/DW entries is prohibited when not on real production."
+        flash.alert = "Editing LJ/DW entries is only allowed in production."
         nil
       end
     else

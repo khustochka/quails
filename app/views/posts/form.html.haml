@@ -81,13 +81,13 @@
       Cards and observations attach to the post core.
       = link_to "Manage attached cards", edit_post_core_path(@post.post_core, anchor: "attached_cards")
 
-  %h3 Livejournal
+  %h3 LiveJournal
   %ul
     -# %li= link_to 'Show LJ version', for_lj_post_path(@post)
     %li#lj_url_li
       - if @post.lj_data.blank?
-        Not yet on Livejournal
+        Not yet on LiveJournal
       - else
         = link_to(@post.lj_url, @post.lj_url)
-    %li Posting to Livejournal disabled.
+    %li Posting to LiveJournal is disabled.
     -# %li= button_to('Post to LJ', {action: :lj_post}, {form: {id: 'lj_post'}})

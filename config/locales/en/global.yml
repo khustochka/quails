@@ -11,7 +11,7 @@
     links: Links
     photos: Recently added
     videos: Videos
-    my_stats: My Stats
+    my_stats: My stats
     lifelist: Lifelist
     english: English
     russian: По-русски
@@ -48,9 +48,9 @@
 
   license:
     text: >
-            All the text and photographs are licensed under the
+            All text and photographs are licensed under the
             <a href="%{link}" rel="nofollow license" class="license-link">CC BY-NC-SA</a>:
-            non-commercial usage is allowed with appropriate credit (link to the site).
+            non-commercial use is allowed with appropriate credit (a link to the site).
 
   misc:
     all: All

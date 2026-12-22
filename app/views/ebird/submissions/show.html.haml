@@ -34,7 +34,7 @@
   %dt From
   %dd= @file.cards.first.observ_date
 
-  %dt Till
+  %dt To
   %dd= @file.cards.last.observ_date
 
   %dt Places
@@ -45,7 +45,7 @@
     %span.draft.tag= @file.outdated?
     = button_to 'Regenerate', regenerate_ebird_submission_path(@file), {form_class: 'regenerate_btn'}
 
-  %dt Expired (any valid ebird file for the same cards)
+  %dt Expired (any valid eBird file for the same cards)
   %dd Not implemented
 
 = render partial: "cards/card", collection: @file.cards

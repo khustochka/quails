@@ -15,13 +15,13 @@
 %p
   - if @image.on_flickr?
     This image is
-    %b= link_to "linked to flickr photo", @photo.page_url
+    %b= link_to "linked to a Flickr photo", @photo.page_url
     \//
-    = link_to "Edit flickr photo data", edit_flickr_photo_path(@image)
+    = link_to "Edit Flickr photo data", edit_flickr_photo_path(@image)
     = form_tag({action: :destroy, id: @image.slug}, method: 'DELETE') do
       = submit_tag "Detach"
   - else
-    This image is not linked to flickr photo.
+    This image is not linked to a Flickr photo.
     = form_tag flickr_photos_path do
       = hidden_field_tag("id", @image.slug)
       = hidden_field_tag("public", "0")
@@ -29,7 +29,7 @@
         %label
           = check_box_tag 'public', 1, true
           Public
-        = submit_tag("Upload to flickr")
+        = submit_tag("Upload to Flickr")
 
   - if @image.on_storage?
     %p This image is stored in Active Storage.

@@ -177,14 +177,14 @@ class Image < Media
   def has_attached_image
     has_image = flickr_id || assets_cache.any? || stored_image.attachment
     if !has_image
-      errors.add(:base, "should have image attached")
+      errors.add(:base, "should have an image attached")
     end
   end
 
   def stored_image_valid_content_type
     # Convoluted because not all associations are created for unsaved image
     if stored_image.attachment&.blob && !stored_image&.blob&.image?
-      errors.add(:stored_image, "should have image content type")
+      errors.add(:stored_image, "should have an image content type")
     end
   end
 

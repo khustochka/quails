@@ -2,12 +2,12 @@
 %div.mail-inner-body
   %p
     %b= @comment.decorated.name
-    posted new comment to
+    posted a new comment on
     = succeed ":" do
       = link_to @comment.post.decorated.title, default_public_post_url(@comment.post, anchor: "comment#{@comment.id}")
 
   - unless @comment.approved
-    %p ⚠ Comment was hidden. Please review.
+    %p ⚠ The comment was hidden. Please review it.
 
   %div.mail-top-comment-wrapper
     %div.mail-comment-panel
@@ -20,4 +20,4 @@
   - if parent&.send_email? && @comment.approved
     %p
       = parent.name
-      (#{Rinku.auto_link(parent.commenter.email).html_safe}) will receive email notification, if you approve it.
+      (#{Rinku.auto_link(parent.commenter.email).html_safe}) will receive an email notification if you approve it.

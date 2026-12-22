@@ -20,7 +20,7 @@
       next: Next month
 
     archive:
-      title: Blog Archive
+      title: Blog archive
 
   posts:
     sections:
@@ -38,13 +38,13 @@
         one: "comment"
         other: "comments"
       add_comment: Add comment
-      if_you_wish_to_receive_notification: If you wish to receive response notifications.
-      some_html_allowed: Some HTML is allowed, including <a>, <img>.
+      if_you_wish_to_receive_notification: Only needed if you want to be notified of replies.
+      some_html_allowed: Some HTML is allowed, including <a> and <img>.
 
     show:
       meta_description: "Blog post '%{title}', published %{date}"
     other_lang_notice:
-      notice_text: "%{in_language} language"
+      notice_text: "This post is in %{in_language}"
 
   comments:
     comment:
@@ -59,6 +59,6 @@
     labels:
       comment:
         name: "Name:"
-        send_email: "Send response by email:"
+        send_email: "Email me about replies:"
         email: "Email:"
         url: "URL:"

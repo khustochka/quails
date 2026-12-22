@@ -28,7 +28,7 @@ class FlickrPhotosController < ApplicationController
         opts[:public] = params[:public].to_i == 1
       end
       FlickrUploadJob.perform_later(@image, options)
-      flash.now[:job] = "Job is enqueued."
+      flash.now[:job] = "Job enqueued."
     end
     if request.format.html?
       render :show
@@ -52,7 +52,7 @@ class FlickrPhotosController < ApplicationController
 
   def push_to_storage
     FlickrToStorageJob.perform_later(@image)
-    flash[:job] = "Job is enqueued."
+    flash[:job] = "Job enqueued."
     redirect_to action: :show
   end
 

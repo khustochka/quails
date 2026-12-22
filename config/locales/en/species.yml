@@ -12,9 +12,9 @@
         videos: Videos
         posts: Latest posts
         stats: My observations
-        monthly: By months
+        monthly: By month
 
-      total_observations: 'Observations total:'
+      total_observations: 'Total observations:'
       species_synonyms: 'May have a different name in some sources:'
       splits_synonyms: 'May be listed as a subspecies of the following species:'
       lumps_synonyms: 'The following taxa were lumped into this species:'
@@ -22,6 +22,6 @@
       species_split_from_this: 'The following species were split from this one:'
 
     flat_section:
-      title: 'Species met'
+      title: 'Species observed'
       new_species: New lifer!
       including: including

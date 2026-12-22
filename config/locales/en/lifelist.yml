@@ -2,7 +2,7 @@
   lifelist:
     title:
       lifelist: Lifelist
-      yearlist: 'Year %{year} List'
+      yearlist: '%{year} Year List'
       monthlist: '%{month} List'
       yearmonthlist: '%{month} %{year} List'
       daylist: '%{day} %{month} List'
@@ -39,7 +39,7 @@
         season: 'Season:'
         region: 'Region:'
         more_regions: 'More…'
-        sort_by: 'Order by:'
+        sort_by: 'Sort by:'
         options: 'Only:'
         motorless: 'Motorless'
         exclude_heard_only: 'Seen'
