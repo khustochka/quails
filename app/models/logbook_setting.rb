@@ -11,6 +11,8 @@ class LogbookSetting < ApplicationRecord
 
   scope :enabled, -> { where(life: true).or(where(year: true)) }
 
+  LIST_TYPES = [:life, :year]
+
   # Upserts settings given as { locus_id => { life:, year: } } (nil locus_id
   # for the World). Rows with both lists off are removed.
   def self.save_all(settings)

@@ -28,7 +28,7 @@
         - setting = @settings[locus_id]
         %tr
           %th{scope: "row", class: ("nested" if nested)}= name
-          - [:life, :year].each do |list|
+          - LogbookSetting::LIST_TYPES.each do |list|
             %td
               = hidden_field_tag("settings[#{key}][#{list}]", "0", id: nil)
               = check_box_tag("settings[#{key}][#{list}]", "1", setting&.public_send(list),
