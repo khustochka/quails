@@ -4,16 +4,16 @@
 
   = form.input :post_id, as: :hidden
   = form.input :parent_id, as: :hidden
-  = form.input :name, @comment.persisted? ? {} : {input_html: { value: '' }, required: false, hint: 'Не заполняйте это поле!'}
+  = form.input :name, @comment.persisted? ? {} : {input_html: { value: "", data: {"1p-ignore": true} }, required: false, hint: 'Не заполняйте это поле!'}
   - if @comment.persisted?
     = form.input :url
   - else
     %div.input.string.required.comment_nmaee<
       %label.string.required{for: CommentsHelper::REAL_NAME_FIELD}= t('simple_form.labels.comment.name')
-      = text_field_tag CommentsHelper::REAL_NAME_FIELD, @comment.name, required: true, class: 'string required'
+      = text_field_tag CommentsHelper::REAL_NAME_FIELD, @comment.name, required: true, class: "string required", data: {"1p-ignore": true}
 
   = simple_fields_for @comment.commenter || Commenter.new do |f2|
-    = f2.input :email, label: 'Email:',
+    = f2.input :email, label: 'Email:', input_html: {data: {"1p-ignore": true}},
                 hint: @comment.persisted? ? nil : t('posts.post.if_you_wish_to_receive_notification')
 
   = form.input :body, label: false, input_html: {rows: 10, class: "wiki_field", data: {wiki_field: true}},
