@@ -65,8 +65,8 @@ COPY Gemfile* ./
 RUN bundle install && rm -rf vendor/bundle/ruby/*/cache
 
 # Remove unnecessary musl build
-RUN rm -rf /app/vendor/bundle/ruby/4.0.0/gems/libdatadog-*-linux/vendor/libdatadog-*/*-linux-musl/
-RUN rm -rf /app/vendor/bundle/ruby/4.0.0/gems/libdatadog-*-linux/vendor/libdatadog-*/*-linux/libdatadog-*-unknown-linux-gnu/LICENSE-3rdparty.yml
+RUN rm -rf /app/vendor/bundle/ruby/*/gems/libdatadog-*-linux/vendor/libdatadog-*/*-linux-musl/
+RUN rm -rf /app/vendor/bundle/ruby/*/gems/libdatadog-*-linux/vendor/libdatadog-*/*-linux/libdatadog-*-unknown-linux-gnu/LICENSE-3rdparty.yml
 
 #######################################################################
 
@@ -87,7 +87,7 @@ ENV NODE_ENV=production
 ARG BUILD_COMMAND="bin/rails assets:precompile"
 RUN ${BUILD_COMMAND} && rm -rf /app/tmp/cache/assets
 
-RUN rm -rf /app/vendor/bundle/ruby/4.0.0/gems/tailwindcss-ruby-*/exe/*/tailwindcss
+RUN rm -rf /app/vendor/bundle/ruby/*/gems/tailwindcss-ruby-*/exe/*/tailwindcss
 
 #######################################################################
 
