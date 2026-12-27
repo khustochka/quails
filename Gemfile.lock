@@ -6,16 +6,10 @@ GIT
     health_check_rb (4.0.1.pre.main)
       railties (>= 5.0)
 
-GIT
-  remote: https://github.com/moneybird/redcloth.git
-  revision: ae8d6a91826734ad0a24dfed649e4c6c05283a59
-  ref: ae8d6a91826734ad0a24dfed649e4c6c05283a59
-  specs:
-    RedCloth (4.3.4)
-
 GEM
   remote: https://gem.coop/
   specs:
+    RedCloth (4.4.0)
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
       activesupport (= 8.1.4.1)
@@ -548,7 +542,7 @@ PLATFORMS
   x86_64-linux-gnu
 
 DEPENDENCIES
-  RedCloth!
+  RedCloth (~> 4.4)
   actioncable (= 8.1.4.1)
   actionmailer (= 8.1.4.1)
   actionpack (= 8.1.4.1)
@@ -636,7 +630,7 @@ DEPENDENCIES
   webmock
 
 CHECKSUMS
-  RedCloth (4.3.4)
+  RedCloth (4.4.0) sha256=7d193873546f7a44113749c14976d5b141a2e6aac2466d20aad5746744f4ea17
   actioncable (8.1.4.1) sha256=007670f7297973e94809e9f32a56624a7aa60b6e9d6696cd078064ce86d1c7fc
   actionmailer (8.1.4.1) sha256=a7b71dedf744e48dd6751e97350634edce9a2f7beeceac332dcccb91729ad066
   actionpack (8.1.4.1) sha256=8c6f2e7cbd2653ef0539bde1ff20eb3e2e264e366affe56f0ba7f06d3670cb4b

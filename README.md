@@ -68,10 +68,6 @@ The app will be available at http://localhost:3005.
 
 Login credentials: username `admin`, password `admin`.
 
-## ARM64 issue with Cyrillic
-
-* https://github.com/jgarber/redcloth/issues/91
-
 ## License
 
 Copyright (c) 2007–2026 Vitalii Khustochka
