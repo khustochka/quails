@@ -10,8 +10,8 @@
 
 #######################################################################
 
-ARG BASE_IMAGE=public.ecr.aws/m7x1i1o0/quails-base:ruby4.1.0-20261227-201238
-ARG BUILD_IMAGE=public.ecr.aws/m7x1i1o0/quails-build:ruby4.1.0-node24.22.1-20261227-201238
+ARG BASE_IMAGE=public.ecr.aws/m7x1i1o0/quails-base:ruby4.1.0-20261227-232528
+ARG BUILD_IMAGE=public.ecr.aws/m7x1i1o0/quails-build:ruby4.1.0-node24.22.1-20261227-232528
 
 #######################################################################
 
