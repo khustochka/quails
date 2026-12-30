@@ -10,7 +10,7 @@ class ImportsController < ApplicationController
     @last_preload_at = ExternalChecklist.last_preload_at
   end
 
-  # Saves selected loci and asks Birdnik to fetch the checklists that have one.
+  # Saves selected loci, where still editable, and asks Birdnik to fetch the checklists that have one.
   # Birdnik pushes them to the API asynchronously.
   def import
     save_loci
@@ -33,7 +33,7 @@ class ImportsController < ApplicationController
 
   def save_loci
     selections = params.slice(:c).permit(c: [:locus_id])[:c]&.to_h || {}
-    ExternalChecklist.reviewable.where(id: selections.keys).find_each do |checklist|
+    ExternalChecklist.locus_editable.where(id: selections.keys).find_each do |checklist|
       checklist.update!(locus_id: selections.dig(checklist.id.to_s, "locus_id").presence)
     end
   end

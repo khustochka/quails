@@ -111,6 +111,45 @@ class ImportsControllerTest < ActionController::TestCase
     assert_nil imported.reload.locus
   end
 
+  test "import does not change locus of requested and failed checklists" do
+    locus = Locus.find_by!(slug: "brovary")
+    other = create(:locus)
+    requested = create(:external_checklist, locus: locus, status: "requested")
+    failed = create(:external_checklist, locus: locus, status: "failed")
+    stub_request(:post, "http://birdnik.test/fetches").to_return(status: 202)
+
+    login_as_admin
+    with_birdnik_url do
+      post :import, params: { c: { requested.id => { locus_id: other.id }, failed.id => { locus_id: "" } } }
+    end
+
+    assert_equal locus, requested.reload.locus
+    assert_equal locus, failed.reload.locus
+  end
+
+  test "import saves locus of failed checklist without one" do
+    locus = Locus.find_by!(slug: "brovary")
+    failed = create(:external_checklist, status: "failed")
+    stub_request(:post, "http://birdnik.test/fetches").to_return(status: 202)
+
+    login_as_admin
+    with_birdnik_url { post :import, params: { c: { failed.id => { locus_id: locus.id } } } }
+
+    assert_equal locus, failed.reload.locus
+    assert_predicate failed, :requested?
+  end
+
+  test "locus of requested checklist is shown as text" do
+    locus = Locus.find_by!(slug: "brovary")
+    create(:external_checklist, locus: locus, status: "requested")
+
+    login_as_admin
+    get :index
+
+    assert_select "select.locus_select", false
+    assert_select "td[data-external-checklist-locus]", locus.to_label
+  end
+
   test "import without any locus does not call Birdnik" do
     checklist = create(:external_checklist)
 

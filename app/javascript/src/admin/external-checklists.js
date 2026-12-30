@@ -42,17 +42,20 @@ document.addEventListener("DOMContentLoaded", function () {
     if (tokenInput) tokenInput.value = document.querySelector("meta[name=csrf-token]").content;
   }
 
-  function updateRow({ id, status_html, card_url }) {
+  function updateRow({ id, status_html, locked_locus, card_url }) {
     const row = container.querySelector(`[data-external-checklist-id="${id}"]`);
     if (!row) return;
 
     row.querySelector("[data-external-checklist-status]").innerHTML = status_html;
 
+    const locusCell = row.querySelector("[data-external-checklist-locus]");
     if (card_url) {
       const link = document.createElement("a");
       link.href = card_url;
       link.textContent = "Card";
-      row.querySelector("[data-external-checklist-locus]").replaceChildren(link);
+      locusCell.replaceChildren(link);
+    } else if (locked_locus) {
+      locusCell.textContent = locked_locus;
     }
   }
 

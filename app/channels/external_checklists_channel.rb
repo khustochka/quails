@@ -21,6 +21,7 @@ class ExternalChecklistsChannel < ApplicationCable::Channel
     status_html = ImportsController.render(partial: "imports/status", locals: { checklist: checklist })
     broadcast_to(:external_checklists, { checklist: {
       id: checklist.id, status: checklist.status, status_html: status_html,
+      locked_locus: (checklist.locus&.to_label unless checklist.locus_editable?),
       card_url: card && Rails.application.routes.url_helpers.card_path(card),
     } })
   end

@@ -46,6 +46,14 @@ class ExternalChecklistsChannelTest < ActionCable::Channel::TestCase
     assert_includes data["status_html"], "fa-circle-check"
   end
 
+  test "broadcasts locked locus only when it is not editable" do
+    locus = Locus.find_by!(slug: "brovary")
+    ExternalChecklistsChannel.broadcast_status(create(:external_checklist, locus: locus, status: "requested"))
+    ExternalChecklistsChannel.broadcast_status(create(:external_checklist, locus: locus))
+
+    assert_equal [locus.to_label, nil], broadcast_data.map { |data| data["checklist"]["locked_locus"] }
+  end
+
   test "broadcasts failed checklist status with error" do
     checklist = create(:external_checklist, status: "failed", error: "Boom")
 

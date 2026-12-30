@@ -13,6 +13,8 @@ class ExternalChecklist < ApplicationRecord
 
   scope :reviewable, -> { where.not(status: "imported") }
   scope :newest_first, -> { order(id: :desc) }
+  # Failed checklists are retried with the same locus, unless they have none.
+  scope :locus_editable, -> { pending.or(failed.where(locus_id: nil)) }
 
   LAST_PRELOAD_CACHE_KEY = "external_checklists/last_preload"
 
@@ -45,6 +47,10 @@ class ExternalChecklist < ApplicationRecord
   # Birdnik-provided URL, falling back to the eBird checklist page.
   def link_url
     url.presence || "https://ebird.org/checklist/#{external_id}"
+  end
+
+  def locus_editable?
+    pending? || (failed? && locus_id.nil?)
   end
 
   def suggested_locus_id

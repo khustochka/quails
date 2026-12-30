@@ -28,8 +28,11 @@
           %td.checklist-status-td{data: {external_checklist_status: true}}
             = render "imports/status", checklist: checklist
           %td.locus-select-td{data: {external_checklist_locus: true}}
-            = select_tag "c[#{checklist.id}][locus_id]",
-                  options_from_collection_for_select(loci, :id, :to_label, checklist.locus_id || checklist.suggested_locus_id),
-                  include_blank: true, class: "locus_select", "aria-label": "Locus for #{checklist.external_id}"
-            = link_to "Create new", new_locus_path(locus: {name_en: checklist.location, parent_id: checklist.suggested_parent_id}), target: :_blank, rel: :noopener, tabindex: -1
+            - if checklist.locus_editable?
+              = select_tag "c[#{checklist.id}][locus_id]",
+                    options_from_collection_for_select(loci, :id, :to_label, checklist.locus_id || checklist.suggested_locus_id),
+                    include_blank: true, class: "locus_select", "aria-label": "Locus for #{checklist.external_id}"
+              = link_to "Create new", new_locus_path(locus: {name_en: checklist.location, parent_id: checklist.suggested_parent_id}), target: :_blank, rel: :noopener, tabindex: -1
+            - else
+              = loci.find { |locus| locus.id == checklist.locus_id }&.to_label
     = submit_tag "Import"
