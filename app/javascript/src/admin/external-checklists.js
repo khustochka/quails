@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const disconnectedMessage = "Live updates are disconnected. Reload the page to see preload and import results.";
   let awaitingPreload = false;
   let cableConnected = false;
+  let leavingPage = false;
 
   function showStatus(text, { busy = false } = {}) {
     status.textContent = text;
@@ -61,6 +62,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   enhanceLocusSelects();
 
+  // Leaving the page closes the connection, which is not worth a warning unless the page is restored
+  // from the back/forward cache. Firefox closes it before pagehide, hence beforeunload.
+  window.addEventListener("beforeunload", function () {
+    leavingPage = true;
+  });
+
+  window.addEventListener("pageshow", function () {
+    if (leavingPage && !cableConnected) showStatus(disconnectedMessage);
+    leavingPage = false;
+  });
+
   consumer.subscriptions.create({ channel: "ExternalChecklistsChannel" }, {
     connected() {
       cableConnected = true;
@@ -68,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     disconnected() {
       cableConnected = false;
-      showStatus(disconnectedMessage);
+      if (!leavingPage) showStatus(disconnectedMessage);
     },
 
     rejected() {
