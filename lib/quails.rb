@@ -4,7 +4,7 @@ require "quails/env"
 require "quails/revision"
 
 module Quails
-  LICENSE_YEAR = 2026
+  LICENSE_YEAR = 2027
 
   def self.env
     @env ||= Env.new
